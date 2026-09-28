@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "protocol": "tcp",
+      "port_range": [
+        22,
+        22
+      ],
+      "source_network": "0.0.0.0/0",
+      "description": "Allow SSH connections from any IP"
+    },
+    {
+      "protocol": "icmp",
+      "source_network": "0.0.0.0/0",
+      "description": "Allow Ping from any IP"
+    }
+  ]
+}

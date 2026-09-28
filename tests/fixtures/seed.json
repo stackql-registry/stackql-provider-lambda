@@ -1,0 +1,30 @@
+{
+  "description": "Seed state for the mock Lambda Cloud API (tests/integration/mock_lambda_server.mjs). Entity bodies are completed from the response schemas in the pinned spec; only the fields that the assertions depend on are set here. instance_type_name and region_name must exist in tests/fixtures/wire/instance_types.json and regions.json.",
+  "ssh_keys": [
+    { "id": "0000000000000000000000000000c001", "name": "laptop", "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleLaptopKey laptop" },
+    { "id": "0000000000000000000000000000c002", "name": "ci-runner", "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleRunnerKey ci-runner" },
+    { "id": "0000000000000000000000000000c003", "name": "unused-key", "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleUnusedKey unused" }
+  ],
+  "instances": [
+    { "id": "0000000000000000000000000000a001", "name": "training-a10", "status": "active", "launched_at": "2026-09-20T09:00:00.000000+00:00", "instance_type_name": "gpu_1x_a10", "region_name": "us-east-1", "ssh_key_names": ["laptop"], "tags": [{ "key": "team", "value": "research" }] },
+    { "id": "0000000000000000000000000000a002", "name": "inference-a100", "status": "active", "launched_at": "2026-09-27T18:30:00.000000+00:00", "instance_type_name": "gpu_1x_a100_sxm4", "region_name": "us-west-2", "ssh_key_names": ["ci-runner"], "tags": [{ "key": "team", "value": "platform" }] },
+    { "id": "0000000000000000000000000000a003", "name": "big-8x", "status": "active", "launched_at": "2026-08-01T12:00:00.000000+00:00", "instance_type_name": "gpu_8x_a100", "region_name": "us-east-1", "ssh_key_names": ["laptop", "ci-runner"], "tags": [] }
+  ],
+  "filesystems": [
+    { "id": "0000000000000000000000000000f001", "name": "datasets", "mount_point": "/lambda/nfs/datasets", "is_in_use": true, "bytes_used": 2147483648, "region": { "name": "us-east-1", "description": "Virginia, USA" } },
+    { "id": "0000000000000000000000000000f002", "name": "scratch", "mount_point": "/lambda/nfs/scratch", "is_in_use": false, "bytes_used": 0, "region": { "name": "us-west-2", "description": "Arizona, USA" } }
+  ],
+  "generated": {
+    "audit_events": {
+      "count": 250,
+      "first_event_time": "2026-09-01T00:00:00Z",
+      "resource_names": ["instance", "ssh_key", "api_key", "filesystem", "firewall_ruleset"],
+      "actions": ["created", "deleted", "updated"]
+    },
+    "tickets": {
+      "count": 60,
+      "subject_prefix": "Mock ticket",
+      "statuses": ["open", "pending", "solved"]
+    }
+  }
+}
