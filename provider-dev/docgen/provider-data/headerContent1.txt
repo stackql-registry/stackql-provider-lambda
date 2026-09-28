@@ -1,0 +1,24 @@
+---
+title: lambda
+hide_title: false
+hide_table_of_contents: false
+keywords:
+  - lambda
+  - lambda cloud
+  - gpu cloud
+  - gpu capacity
+  - gpu pricing
+  - neocloud
+  - stackql
+  - infrastructure-as-code
+  - configuration-as-data
+  - cloud inventory
+description: Query, provision and manage Lambda Cloud resources using SQL - instance types with regional GPU capacity and pricing, on-demand instances (launch, restart, terminate), SSH keys, filesystems, images, firewall rules and rulesets, audit events and support tickets
+custom_edit_url: null
+image: /img/stackql-lambda-provider-featured-image.png
+id: 'provider-intro'
+---
+
+import CopyableCode from '@site/src/components/CopyableCode/CopyableCode';
+
+Query, provision and operate Lambda Cloud using SQL - instance types with their specifications, price and the regions that have capacity, on-demand instances (launch, update, restart, terminate), SSH keys, filesystems, images, inbound firewall rules and firewall rulesets, audit events and support tickets. GPU capacity and price by region, running instances with their hourly cost, and SSH key and firewall hygiene are the queries this provider exists for.
