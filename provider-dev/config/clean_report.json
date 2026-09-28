@@ -1,0 +1,18 @@
+{
+  "source": {
+    "filename": "lambda-cloud-api.json",
+    "sha256": "ef0d59a97dd967f6961a02fc91991d331ce6dad30a9ae3e75a156eb7f4dee3ce"
+  },
+  "cleaned": {
+    "filename": "cleaned/lambda-cloud-api.json",
+    "sha256": "529afa684466d871d96318946cee6cb387bf42308a1ca8bde4bf40bf7492c7ce",
+    "server": "https://cloud.lambda.ai/api/v1",
+    "paths": 24
+  },
+  "fixes": {
+    "path_prefix_rebased": 24,
+    "servers_canonicalized": 2,
+    "description_admonitions_lowered": 3,
+    "description_heading_anchors_stripped": 10
+  }
+}
