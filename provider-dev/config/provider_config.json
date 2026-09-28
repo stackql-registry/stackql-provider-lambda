@@ -1,0 +1,1 @@
+{"auth": {"type": "bearer", "credentialsenvvar": "LAMBDA_CLOUD_API_KEY"}}
