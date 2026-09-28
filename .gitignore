@@ -141,3 +141,29 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# stackql binary and local artifacts
+.stackql/
+stackql
+stackql.exe
+stackql-zip
+stackql-server.log
+nohup.out
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# The downloaded spec snapshot in provider-dev/downloaded is committed
+# (the upstream URL is not versioned; refreshes are reviewed diffs).
+
+# integration test registry copy (server URL rewritten to the mock)
+tests/integration/.registry-tmp/
+
+# website build artifacts and the vendored shared docusaurus config
+website/build/
+website/.docusaurus/
+website/.shared-config/
+website/node_modules/
