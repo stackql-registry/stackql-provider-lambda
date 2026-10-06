@@ -42,7 +42,10 @@
 //      since the 2026-10 spec, instances ($.page_token, page_size default
 //      50). Every other collection is returned complete.
 //   5. Service titles and descriptions (provider.yaml and each service
-//      document) from provider-dev/config/service_names.json.
+//      document) from provider-dev/config/service_names.json, and a sorted
+//      providerServices map (generate emits the services in readdir order,
+//      which differs between Windows and Linux and tripped the CI drift
+//      check).
 //   6. Invariants - every service keeps the literal server, every SELECT
 //      method has an objectKey, every method with a request body uses the
 //      naive request body translation, and no other service carries a
@@ -347,6 +350,10 @@ for (const [service, entry] of Object.entries(provider.providerServices || {})) 
 for (const service of Object.keys(serviceMeta)) {
   if (!provider.providerServices?.[service]) errors.push(`service_names.json describes ${service}, which was not generated`);
 }
+// Platform-independent order: sort the providerServices map by key.
+provider.providerServices = Object.fromEntries(
+  Object.entries(provider.providerServices || {}).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+);
 
 if (errors.length > 0) {
   console.error(`FAILED with ${errors.length} error(s), nothing written:`);
