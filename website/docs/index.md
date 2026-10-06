@@ -28,6 +28,7 @@ Query, provision and operate Lambda Cloud using SQL - instance types with their 
 
 total services: __9__  
 total resources: __14__  
+source project: __[stackql-provider-lambda](https://github.com/stackql-registry/stackql-provider-lambda)__  
 
 :::
 
