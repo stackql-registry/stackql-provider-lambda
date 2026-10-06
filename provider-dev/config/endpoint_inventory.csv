@@ -1,6 +1,7 @@
 method,path,operation_id,tag,path_params,query_params,has_request_body,envelope,envelope_key,bulk_array,update_verb,pagination,billable,proposed_service,proposed_resource,proposed_method,proposed_verb,skip_reason
 get,/audit-events,getAuditEvents,Audit Events,,start;end;page_token;resource_type,n,data-array,$.data,,,page_token -> $.page_token,,audit,audit_events,list,select,
-get,/file-systems,listFilesystems,Filesystems,,,n,data-array,$.data,,,,,filesystems,filesystems,list,select,
+get,/file-systems,listFileSystemsDeprecated,Filesystems,,,n,data-array,$.data,,,,,filesystems,,,,deprecated alias of GET /filesystems
+get,/filesystems,listFilesystems,Filesystems,,,n,data-array,$.data,,,,,filesystems,filesystems,list,select,
 post,/filesystems,createFilesystem,Filesystems,,,y,data-object,$.data,,,,filesystem_storage,filesystems,filesystems,create,insert,
 delete,/filesystems/{id},filesystemDelete,Filesystems,id,,n,data-object,$.data,deleted_ids:out,,,,filesystems,filesystems,delete,delete,
 get,/firewall-rules,firewallRulesList,Firewalls,,,n,data-array,$.data,,,,,firewall,firewall_rules,list,select,
@@ -17,7 +18,7 @@ post,/instance-operations/launch,launchInstance,Instances,,,y,data-object,$.data
 post,/instance-operations/restart,restartInstance,Instances,,,y,data-object,$.data,instance_ids:in;restarted_instances:out,,,,instances,instances,restart,exec,
 post,/instance-operations/terminate,terminateInstance,Instances,,,y,data-object,$.data,instance_ids:in;terminated_instances:out,,,,instances,instances,terminate,exec,
 get,/instance-types,listInstanceTypes,Instances,,,n,data-keyed-map,$.data,,,,,instance_types,instance_types,list,select,
-get,/instances,listInstances,Instances,,cluster_id,n,data-array,$.data,,,,,instances,instances,list,select,
+get,/instances,listInstances,Instances,,page_size;page_token;cluster_id,n,data-array,$.data,,,page_token -> $.page_token,,instances,instances,list,select,
 get,/instances/{id},getInstance,Instances,id,,n,data-object,$.data,,,,,instances,instances,get,select,
 post,/instances/{id},postInstance,Instances,id,,y,data-object,$.data,,post,,,instances,instances,update,update,
 get,/regions,listRegions,Regions,,,n,data-array,$.data,,,,,regions,regions,list,select,

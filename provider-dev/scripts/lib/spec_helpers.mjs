@@ -233,9 +233,14 @@ export function deriveResource(pathKey, verb) {
 }
 
 // Skip rules for operations that stay visible in the CSV artifacts but are
-// not mapped to StackQL methods. Empty by design - every operation in the
-// API is exposed.
-export function skipReason() {
+// not mapped to StackQL methods. Every operation in the API is exposed
+// except documented duplicates.
+//   GET /file-systems - deprecated upstream (2026-10 spec) in favour of
+//   GET /filesystems, the spelling every other filesystem operation uses;
+//   the two return identical responses, so the deprecated path would only
+//   produce a duplicate filesystems.list.
+export function skipReason(pathKey, verb) {
+  if (verb === 'get' && pathKey === '/file-systems') return 'deprecated alias of GET /filesystems';
   return '';
 }
 

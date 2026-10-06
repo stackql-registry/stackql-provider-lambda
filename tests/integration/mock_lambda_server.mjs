@@ -21,8 +21,9 @@
 //     the second read
 //   - restart / terminate take {instance_ids: [...]} and return the
 //     affected instances as an array; an unknown id fails the whole request
-//   - the filesystem list path is /file-systems, create / delete are
-//     /filesystems; delete returns {data: {deleted_ids: [...]}}
+//   - the filesystem list path is /filesystems (the 2026-10 spec deprecates
+//     the older /file-systems spelling; both serve the same list), create /
+//     delete are /filesystems; delete returns {data: {deleted_ids: [...]}}
 //   - PUT /firewall-rules replaces the whole rule list
 //   - launch and terminate write `launched` / `terminated` audit events
 //     carrying the instance LRN (lrn:compute:instance:<id>), as the live
@@ -390,8 +391,8 @@ function route(method, p, query, body) {
     }
   }
 
-  // --- filesystems (list is /file-systems, create and delete /filesystems)
-  if (method === 'GET' && p === '/file-systems') return [200, { data: [...state.filesystems.values()] }];
+  // --- filesystems (list is /filesystems; /file-systems is the deprecated alias)
+  if (method === 'GET' && (p === '/filesystems' || p === '/file-systems')) return [200, { data: [...state.filesystems.values()] }];
   if (root === 'filesystems') {
     if (method === 'POST' && seg.length === 1) {
       requireFields(body, { name: 'string', region: 'string' });

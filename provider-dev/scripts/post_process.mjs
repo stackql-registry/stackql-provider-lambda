@@ -37,9 +37,10 @@
 //      addresses the entity's properties (RETURNING instance_ids on a
 //      launch, RETURNING deleted_ids on a filesystem delete). The generator
 //      only emits objectKey for GET operations.
-//   4. Pagination - the two token-paginated lists carry their config at
-//      service level: audit ($.page_token) and support ($.data.page_token).
-//      Every other collection is returned complete.
+//   4. Pagination - the three token-paginated lists carry their config at
+//      service level: audit ($.page_token), support ($.data.page_token) and,
+//      since the 2026-10 spec, instances ($.page_token, page_size default
+//      50). Every other collection is returned complete.
 //   5. Service titles and descriptions (provider.yaml and each service
 //      document) from provider-dev/config/service_names.json.
 //   6. Invariants - every service keeps the literal server, every SELECT
@@ -68,6 +69,7 @@ const serviceNames = JSON.parse(fs.readFileSync(path.join(repoRoot, 'provider-de
 const TRANSFORM_TYPE = 'golang_template_json_v0.3.0';
 const PAGINATION = {
   audit: { requestToken: { key: 'page_token', location: 'query' }, responseToken: { key: '$.page_token', location: 'body' } },
+  instances: { requestToken: { key: 'page_token', location: 'query' }, responseToken: { key: '$.page_token', location: 'body' } },
   support: { requestToken: { key: 'page_token', location: 'query' }, responseToken: { key: '$.data.page_token', location: 'body' } }
 };
 // EXEC methods whose response data is a single array of entities

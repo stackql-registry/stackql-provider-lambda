@@ -334,12 +334,140 @@
         "tags": [
           "Filesystems"
         ],
-        "summary": "List filesystems",
-        "description": "Retrieves a list of your filesystems.",
-        "operationId": "listFilesystems"
+        "summary": "List filesystems (deprecated path)",
+        "description": "Retrieves a list of your filesystems.\n\nThis path is deprecated in favor of `GET /api/v1/filesystems`, which is the spelling every other filesystem operation uses. The two return identical responses. This path is not scheduled for removal, so existing integrations keep working, but new ones should use `/api/v1/filesystems`.",
+        "operationId": "listFileSystemsDeprecated",
+        "deprecated": true
       }
     },
     "/filesystems": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Filesystem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ApiErrorInvalidParameters"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ApiErrorUnauthorized"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ApiErrorAccountInactive"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ApiErrorNotFound"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "error": {
+                      "$ref": "#/components/schemas/ApiErrorRateLimited"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Filesystems"
+        ],
+        "summary": "List filesystems",
+        "description": "Retrieves a list of your filesystems.",
+        "operationId": "listFilesystems"
+      },
       "post": {
         "responses": {
           "200": {
@@ -2479,6 +2607,7 @@
                               "jupyter_token": "03b7d30d9d3e4d8fa41657bc0d478c1b",
                               "jupyter_url": "https://jupyter-249e1ccff1894822af39ac822637f881.lambdaspaces.com/?token=03b7d30d9d3e4d8fa41657bc0d478c1b",
                               "is_reserved": false,
+                              "first_healthy": "2023-01-01T00:00:00Z",
                               "actions": {
                                 "migrate": {
                                   "available": true
@@ -2736,6 +2865,7 @@
                               "jupyter_token": "03b7d30d9d3e4d8fa41657bc0d478c1b",
                               "jupyter_url": "https://jupyter-249e1ccff1894822af39ac822637f881.lambdaspaces.com/?token=03b7d30d9d3e4d8fa41657bc0d478c1b",
                               "is_reserved": false,
+                              "first_healthy": "2023-01-01T00:00:00Z",
                               "actions": {
                                 "migrate": {
                                   "available": true
@@ -3056,10 +3186,25 @@
                       "items": {
                         "$ref": "#/components/schemas/Instance"
                       }
+                    },
+                    "page_token": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Provide this token in your next request to retrieve the next page of results. If there are no additional pages, this field has a null value.",
+                      "examples": [
+                        "eyJuZXh0IjoxNzA0MTk2ODAwfQ=="
+                      ]
                     }
                   },
                   "required": [
-                    "data"
+                    "data",
+                    "page_token"
                   ],
                   "type": "object"
                 }
@@ -3173,9 +3318,39 @@
           "Instances"
         ],
         "summary": "List running instances",
-        "description": "Retrieves a list of your running instances.",
+        "description": "Retrieves a list of your running instances.\n\nPagination is opt-in. If you send neither `page_size` nor `page_token`, the response contains every instance, oldest first, and `page_token` is null. If you send either, results are paged newest first, `page_size` (default 50) per page; pass the returned `page_token` to get the next page.",
         "operationId": "listInstances",
         "parameters": [
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "Maximum number of results per page (1-100, default 50).",
+            "required": false,
+            "schema": {
+              "description": "Maximum number of results per page (1-100, default 50).",
+              "examples": [
+                50
+              ],
+              "ge": 1,
+              "le": 100,
+              "type": "integer"
+            },
+            "example": 50
+          },
+          {
+            "name": "page_token",
+            "in": "query",
+            "description": "A page token for cursor-based pagination.",
+            "required": false,
+            "schema": {
+              "description": "A page token for cursor-based pagination.",
+              "examples": [
+                "abCdEFg0h1I2jKlm34n5O6Pq78r="
+              ],
+              "type": "string"
+            },
+            "example": "abCdEFg0h1I2jKlm34n5O6Pq78r="
+          },
           {
             "name": "cluster_id",
             "in": "query",
@@ -7353,6 +7528,18 @@
               "https://jupyter-249e1ccff1894822af39ac822637f881.lambdaspaces.com/?token=03b7d30d9d3e4d8fa41657bc0d478c1b"
             ]
           },
+          "first_healthy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the instance first became healthy, or null if it never has."
+          },
           "actions": {
             "$ref": "#/components/schemas/InstanceActionAvailability",
             "description": "A set of status objects representing the current availability of common instance operations."
@@ -7379,6 +7566,7 @@
           "file_system_names",
           "region",
           "instance_type",
+          "first_healthy",
           "actions"
         ],
         "title": "Instance",

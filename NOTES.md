@@ -179,7 +179,34 @@ Filesystems are billed per GiB used per month, in one-hour increments, for as lo
 - **GraphQL**: the API has none.
 - **Request transforms, non-JSON bodies**: every request and response is JSON.
 
-## 17. Open items
+## 17. Re-pin of 2026-10-06
+
+The upstream spec moved (sha256 `ebfed42bb61d...`, 276655 bytes, still version 1.10.0),
+so the pin check failed the CI run of the sidebar-link commit. Re-pinned with
+`make refresh-spec` and rebuilt with `ALLOW_BREAKING=1 make build` (the mapping check
+reads the move of `filesystems.list` to a new path as a breaking change; the SQL
+surface is unchanged). The diff:
+
+- `GET /api/v1/filesystems` is the new canonical list path; `GET /api/v1/file-systems`
+  is deprecated (`listFileSystemsDeprecated`) and the two return identical responses.
+  `filesystems.list` now reads `/filesystems`; the deprecated path is the provider's
+  first skip rule (`skipReason` in `lib/spec_helpers.mjs`) and sits in
+  `all_services.csv` as `skip_this_resource`. The skip row keeps the analyzer's draft
+  method and verb so `provider-utils analyze` treats it as mapped and does not append
+  it again on every run (`map_operations.mjs`).
+- `GET /api/v1/instances` gained opt-in cursor pagination (`page_size` 1-100, default
+  50, and `page_token`; the response carries `page_token`). The instances service now
+  has the same service-level pagination config as audit (`$.page_token`); without
+  `page_size` the API still returns every instance in one response with a null token.
+- `Instance` gained `first_healthy` (required, nullable date-time).
+
+The mock serves the list on both spellings and the integration suite asserts the
+canonical one. Offline validation (38/38), the mock integration suite (71/71) and the
+meta-route walk (0 errors, under WSL on stackql v0.12.732) pass; a second build leaves
+the tree unchanged. Docs: the instances page gains the pagination parameters and the
+`first_healthy` column.
+
+## 18. Open items
 
 - The cross-provider example in the docs unions `lambda.instance_types.regional_capacity` with `nvidia.nvcf_deployments.cluster_groups`. The Lambda half and the `UNION ALL` mechanics are verified; the NVCF half follows the nvidia provider's documented query and needs NGC credentials to run.
 - The provider featured image (`website/static/img/stackql-lambda-provider-featured-image.png`) is the generic StackQL image until a Lambda one is produced.

@@ -38,15 +38,6 @@ providerServices:
     title: Images
     version: v00.00.00000
     description: Machine images available for instance launches, by region.
-  instance_types:
-    id: instance_types:v00.00.00000
-    name: instance_types
-    preferred: true
-    service:
-      $ref: lambda/v00.00.00000/services/instance_types.yaml
-    title: Instance Types
-    version: v00.00.00000
-    description: Instance types offered on Lambda Cloud with their specifications, price in US cents per hour and the regions that have capacity at the time of the request.
   instances:
     id: instances:v00.00.00000
     name: instances
@@ -56,6 +47,15 @@ providerServices:
     title: Instances
     version: v00.00.00000
     description: 'On-demand instances: inventory, launch, update, restart and terminate.'
+  instance_types:
+    id: instance_types:v00.00.00000
+    name: instance_types
+    preferred: true
+    service:
+      $ref: lambda/v00.00.00000/services/instance_types.yaml
+    title: Instance Types
+    version: v00.00.00000
+    description: Instance types offered on Lambda Cloud with their specifications, price in US cents per hour and the regions that have capacity at the time of the request.
   regions:
     id: regions:v00.00.00000
     name: regions

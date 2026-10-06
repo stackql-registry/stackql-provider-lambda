@@ -83,10 +83,95 @@ paths:
                 type: object
       tags:
         - Filesystems
+      summary: List filesystems (deprecated path)
+      description: |-
+        Retrieves a list of your filesystems.
+
+        This path is deprecated in favor of `GET /api/v1/filesystems`, which is the spelling every other filesystem operation uses. The two return identical responses. This path is not scheduled for removal, so existing integrations keep working, but new ones should use `/api/v1/filesystems`.
+      operationId: listFileSystemsDeprecated
+      deprecated: true
+  /filesystems:
+    get:
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Filesystem'
+                required:
+                  - data
+                type: object
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ApiErrorInvalidParameters'
+                required:
+                  - error
+                type: object
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ApiErrorUnauthorized'
+                required:
+                  - error
+                type: object
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ApiErrorAccountInactive'
+                required:
+                  - error
+                type: object
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ApiErrorNotFound'
+                required:
+                  - error
+                type: object
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                additionalProperties: false
+                properties:
+                  error:
+                    $ref: '#/components/schemas/ApiErrorRateLimited'
+                required:
+                  - error
+                type: object
+      tags:
+        - Filesystems
       summary: List filesystems
       description: Retrieves a list of your filesystems.
       operationId: listFilesystems
-  /filesystems:
     post:
       responses:
         '200':
@@ -701,7 +786,7 @@ components:
       methods:
         list:
           operation:
-            $ref: '#/paths/~1file-systems/get'
+            $ref: '#/paths/~1filesystems/get'
           response:
             mediaType: application/json
             openAPIDocKey: '200'

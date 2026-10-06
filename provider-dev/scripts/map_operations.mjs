@@ -138,10 +138,11 @@ for (const row of rows.slice(1)) {
   if (m.skip) {
     stats.skipped++;
     skipsByReason[m.skip] = (skipsByReason[m.skip] || 0) + 1;
+    // Only the resource column marks the skip. The method, verb and object
+    // key keep the analyzer's draft values so provider-utils analyze sees a
+    // complete mapping and does not append the row again on the next run
+    // (generate-provider ignores skip_this_resource rows regardless).
     row[col.stackql_resource_name] = 'skip_this_resource';
-    row[col.stackql_method_name] = '';
-    row[col.stackql_verb] = '';
-    row[col.stackql_object_key] = '';
     continue;
   }
   row[col.stackql_resource_name] = m.resource;

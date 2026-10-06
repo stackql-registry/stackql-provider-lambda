@@ -81,6 +81,11 @@ The following fields are returned by `SELECT` queries:
     <td>The firewall rulesets associated with this instance.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="first_healthy" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When the instance first became healthy, or null if it never has.</td>
+</tr>
+<tr>
     <td><CopyableCode code="hostname" /></td>
     <td><code>string</code></td>
     <td>The hostname assigned to this instance, which resolves to the instance's IP. (example: headnode1)</td>
@@ -180,6 +185,11 @@ The following fields are returned by `SELECT` queries:
     <td>The firewall rulesets associated with this instance.</td>
 </tr>
 <tr>
+    <td><CopyableCode code="first_healthy" /></td>
+    <td><code>string (date-time)</code></td>
+    <td>When the instance first became healthy, or null if it never has.</td>
+</tr>
+<tr>
     <td><CopyableCode code="hostname" /></td>
     <td><code>string</code></td>
     <td>The hostname assigned to this instance, which resolves to the instance's IP. (example: headnode1)</td>
@@ -265,8 +275,8 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td><a href="#parameter-cluster_id"><code>cluster_id</code></a></td>
-    <td>Retrieves a list of your running instances.</td>
+    <td><a href="#parameter-page_size"><code>page_size</code></a>, <a href="#parameter-page_token"><code>page_token</code></a>, <a href="#parameter-cluster_id"><code>cluster_id</code></a></td>
+    <td>Retrieves a list of your running instances.<br /><br />Pagination is opt-in. If you send neither `page_size` nor `page_token`, the response contains every instance, oldest first, and `page_token` is null. If you send either, results are paged newest first, `page_size` (default 50) per page; pass the returned `page_token` to get the next page.</td>
 </tr>
 <tr>
     <td><a href="#launch"><CopyableCode code="launch" /></a></td>
@@ -322,6 +332,16 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>If provided, the resulting list will only include instances that are part of a cluster with this unique identifier (ID).</td>
 </tr>
+<tr id="parameter-page_size">
+    <td><CopyableCode code="page_size" /></td>
+    <td><code>integer</code></td>
+    <td>Maximum number of results per page (1-100, default 50).</td>
+</tr>
+<tr id="parameter-page_token">
+    <td><CopyableCode code="page_token" /></td>
+    <td><code>string</code></td>
+    <td>A page token for cursor-based pagination.</td>
+</tr>
 </tbody>
 </table>
 
@@ -346,6 +366,7 @@ actions,
 file_system_mounts,
 file_system_names,
 firewall_rulesets,
+first_healthy,
 hostname,
 image,
 instance_type,
@@ -364,7 +385,7 @@ WHERE id = '{{ id }}' -- required
 </TabItem>
 <TabItem value="list">
 
-Retrieves a list of your running instances.
+Retrieves a list of your running instances.<br /><br />Pagination is opt-in. If you send neither `page_size` nor `page_token`, the response contains every instance, oldest first, and `page_token` is null. If you send either, results are paged newest first, `page_size` (default 50) per page; pass the returned `page_token` to get the next page.
 
 ```sql
 SELECT
@@ -374,6 +395,7 @@ actions,
 file_system_mounts,
 file_system_names,
 firewall_rulesets,
+first_healthy,
 hostname,
 image,
 instance_type,
@@ -386,7 +408,9 @@ ssh_key_names,
 status,
 tags
 FROM lambda.instances.instances
-WHERE cluster_id = '{{ cluster_id }}'
+WHERE page_size = '{{ page_size }}'
+AND page_token = '{{ page_token }}'
+AND cluster_id = '{{ cluster_id }}'
 ;
 ```
 </TabItem>
@@ -538,6 +562,7 @@ actions,
 file_system_mounts,
 file_system_names,
 firewall_rulesets,
+first_healthy,
 hostname,
 image,
 instance_type,

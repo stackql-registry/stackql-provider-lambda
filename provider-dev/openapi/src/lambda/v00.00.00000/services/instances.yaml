@@ -285,6 +285,7 @@ paths:
                           jupyter_token: 03b7d30d9d3e4d8fa41657bc0d478c1b
                           jupyter_url: https://jupyter-249e1ccff1894822af39ac822637f881.lambdaspaces.com/?token=03b7d30d9d3e4d8fa41657bc0d478c1b
                           is_reserved: false
+                          first_healthy: '2023-01-01T00:00:00Z'
                           actions:
                             migrate:
                               available: true
@@ -452,6 +453,7 @@ paths:
                           jupyter_token: 03b7d30d9d3e4d8fa41657bc0d478c1b
                           jupyter_url: https://jupyter-249e1ccff1894822af39ac822637f881.lambdaspaces.com/?token=03b7d30d9d3e4d8fa41657bc0d478c1b
                           is_reserved: false
+                          first_healthy: '2023-01-01T00:00:00Z'
                           actions:
                             migrate:
                               available: true
@@ -573,8 +575,14 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/Instance'
+                  page_token:
+                    description: Provide this token in your next request to retrieve the next page of results. If there are no additional pages, this field has a null value.
+                    nullable: true
+                    type: string
+                    example: eyJuZXh0IjoxNzA0MTk2ODAwfQ==
                 required:
                   - data
+                  - page_token
                 type: object
         '400':
           description: Bad Request
@@ -667,9 +675,32 @@ paths:
       tags:
         - Instances
       summary: List running instances
-      description: Retrieves a list of your running instances.
+      description: |-
+        Retrieves a list of your running instances.
+
+        Pagination is opt-in. If you send neither `page_size` nor `page_token`, the response contains every instance, oldest first, and `page_token` is null. If you send either, results are paged newest first, `page_size` (default 50) per page; pass the returned `page_token` to get the next page.
       operationId: listInstances
       parameters:
+        - name: page_size
+          in: query
+          description: Maximum number of results per page (1-100, default 50).
+          required: false
+          schema:
+            description: Maximum number of results per page (1-100, default 50).
+            ge: 1
+            le: 100
+            type: integer
+            example: 50
+          example: 50
+        - name: page_token
+          in: query
+          description: A page token for cursor-based pagination.
+          required: false
+          schema:
+            description: A page token for cursor-based pagination.
+            type: string
+            example: abCdEFg0h1I2jKlm34n5O6Pq78r=
+          example: abCdEFg0h1I2jKlm34n5O6Pq78r=
         - name: cluster_id
           in: query
           description: |-
@@ -1342,6 +1373,11 @@ components:
           type: string
           description: The URL that opens the JupyterLab environment on the instance.
           example: https://jupyter-249e1ccff1894822af39ac822637f881.lambdaspaces.com/?token=03b7d30d9d3e4d8fa41657bc0d478c1b
+        first_healthy:
+          description: When the instance first became healthy, or null if it never has.
+          nullable: true
+          type: string
+          format: date-time
         actions:
           $ref: '#/components/schemas/InstanceActionAvailability'
           description: A set of status objects representing the current availability of common instance operations.
@@ -1362,6 +1398,7 @@ components:
         - file_system_names
         - region
         - instance_type
+        - first_healthy
         - actions
       title: Instance
       description: Detailed information about the instance.
@@ -1698,3 +1735,11 @@ components:
         replace: []
 servers:
   - url: https://cloud.lambda.ai/api/v1
+x-stackQL-config:
+  pagination:
+    requestToken:
+      key: page_token
+      location: query
+    responseToken:
+      key: $.page_token
+      location: body

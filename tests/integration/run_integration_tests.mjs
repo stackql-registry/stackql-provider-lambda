@@ -196,7 +196,7 @@ try {
   // --- filesystems
   mark = log.length;
   r = await runSql(`SELECT id, name, mount_point, is_in_use, bytes_used, json_extract(region, '$.name') AS region FROM lambda.filesystems.filesystems`);
-  check('filesystems list reads the hyphenated path GET /file-systems', r.rows && r.rows.length === 2 && calls(mark, 'GET', '/file-systems').length === 1 && r.rows.some((x) => x.name === 'datasets' && x.region === 'us-east-1'), note(r));
+  check('filesystems list reads the canonical path GET /filesystems (not the deprecated /file-systems)', r.rows && r.rows.length === 2 && calls(mark, 'GET', '/filesystems').length === 1 && calls(mark, 'GET', '/file-systems').length === 0 && r.rows.some((x) => x.name === 'datasets' && x.region === 'us-east-1'), note(r));
   // booleans are stored as 0 / 1: `= false` matches nothing, `= 0` does
   r = await runSql(`SELECT name FROM lambda.filesystems.filesystems WHERE is_in_use = 0`);
   check('unmounted filesystems (paying for storage nothing uses; boolean compared as 0)', r.rows && r.rows.length === 1 && r.rows[0].name === 'scratch', note(r));

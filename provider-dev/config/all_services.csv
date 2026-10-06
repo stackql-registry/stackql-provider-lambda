@@ -1,6 +1,7 @@
 filename,path,operationId,formatted_op_id,verb,response_object,tags,formatted_tags,stackql_resource_name,stackql_method_name,stackql_verb,stackql_object_key,op_description
 audit.yaml,/audit-events,getAuditEvents,get_audit_events,get,,Audit Events,audit events,audit_events,list,select,$.data,Get audit events
-filesystems.yaml,/file-systems,listFilesystems,list_filesystems,get,,Filesystems,filesystems,filesystems,list,select,$.data,List filesystems
+filesystems.yaml,/file-systems,listFileSystemsDeprecated,list_file_systems_deprecated,get,,Filesystems,filesystems,skip_this_resource,list_file_systems_deprecated,select,$.data,List filesystems (deprecated path)
+filesystems.yaml,/filesystems,listFilesystems,list_filesystems,get,,Filesystems,filesystems,filesystems,list,select,$.data,List filesystems
 filesystems.yaml,/filesystems,createFilesystem,create_filesystem,post,,Filesystems,filesystems,filesystems,create,insert,,Create filesystem
 filesystems.yaml,/filesystems/{id},filesystemDelete,filesystem_delete,delete,,Filesystems,filesystems,filesystems,delete,delete,,Delete filesystem
 firewall.yaml,/firewall-rules,firewallRulesList,firewall_rules_list,get,,Firewalls,firewalls,firewall_rules,list,select,$.data,List inbound firewall rules
