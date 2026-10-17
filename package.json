@@ -17,15 +17,17 @@
     "post-process": "node ./provider-dev/scripts/post_process.mjs",
     "generate-docs": "node ./node_modules/@stackql/provider-utils/bin/docgen-utils.mjs generate-docs",
     "sanitize-docs": "node ./website/scripts/sanitize-docs.mjs",
+    "fix-examples": "node ./website/scripts/fix-examples.mjs",
     "start-server": "bash ./bin/start-server.sh",
     "stop-server": "bash ./bin/stop-server.sh",
     "server-status": "bash ./bin/server-status.sh",
     "test-meta-routes": "node ./bin/test-meta-routes.cjs",
     "test-offline": "node ./tests/offline_validation.mjs",
-    "test-integration": "node ./tests/integration/run_integration_tests.mjs"
+    "test-integration": "node ./tests/integration/run_integration_tests.mjs",
+    "probe": "node ./tests/integration/probe.mjs"
   },
   "dependencies": {
-    "@apidevtools/swagger-parser": "^12.1.0",
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@stackql/pgwire-lite": "^1.0.2",
     "@stackql/provider-utils": "^0.7.12",
     "js-yaml": "^4.1.0",
@@ -39,6 +41,7 @@
     "provider"
   ],
   "engines": {
-    "node": ">=20.0.0"
-  }
+    "node": ">=22.19.0"
+  },
+  "license": "MIT"
 }

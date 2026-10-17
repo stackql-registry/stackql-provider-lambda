@@ -280,6 +280,8 @@ AND attachment_id = '{{ attachment_id }}' --required
 
 ## Lifecycle Methods
 
+EXEC variables use wire (API) names.
+
 <Tabs
     defaultValue="complete"
     values={[

@@ -29,6 +29,11 @@ import pluralize from 'pluralize';
 
 export const HTTP_VERBS = ['get', 'post', 'put', 'patch', 'delete'];
 
+// The spec source: served unauthenticated under the API base, unversioned,
+// so the pin in provider-dev/config/spec_pin.json is the record of what was
+// built (bin/fetch-spec.sh reads these three constants).
+export const SPEC_NAME = 'lambda-cloud-api';
+export const SPEC_URL = 'https://cloud.lambda.ai/api/v1/openapi.json';
 export const SPEC_FILE = 'lambda-cloud-api.json';
 export const PATH_PREFIX = '/api/v1';
 export const CANONICAL_HOST = 'https://cloud.lambda.ai';

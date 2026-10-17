@@ -21,9 +21,15 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const regPath = path.join(repoRoot, 'provider-dev', 'openapi').replace(/\\/g, '/');
 const registry = JSON.stringify({ url: `file://${regPath}`, localDocRoot: regPath, verifyConfig: { nopVerify: true } });
 
-// Resources declared in post_process.mjs rather than the CSV (a second
-// projection of an operation the CSV already maps)
-const DERIVED = { instance_types: { regional_capacity: [{ method: 'list', verb: 'SELECT' }] } };
+// Resources declared outside the CSV: regional_capacity (post_process.mjs, a
+// second projection of an operation the CSV already maps) and the
+// vw_instance_costs view (views/instances/views.yaml, no operation of its
+// own - its methods are not counted below)
+const DERIVED = {
+  instance_types: { regional_capacity: [{ method: 'list', verb: 'SELECT' }] },
+  instances: { vw_instance_costs: [] }
+};
+const isView = (resource) => resource.startsWith('vw_');
 
 function findBinary() {
   if (process.env.STACKQL && fs.existsSync(process.env.STACKQL)) return process.env.STACKQL;
@@ -99,6 +105,7 @@ let seenMethods = 0;
 const verbMismatches = [];
 for (const service of services) {
   for (const [resource, methods] of expected.get(service)) {
+    if (isView(resource)) continue;
     r = await runSql(`SHOW METHODS IN lambda.${service}.${resource}`);
     const byName = Object.fromEntries(r.rows.map((m) => [m.MethodName, m]));
     seenMethods += r.rows.length;
@@ -145,6 +152,10 @@ check('DESCRIBE regional_capacity: one row per type and region (region_name, reg
 d = await describe('lambda.instances.instances');
 check('DESCRIBE instances (id, name, status, ip, region, instance_type, ssh_key_names, tags, firewall_rulesets)', has(d, ['id', 'name', 'status', 'ip', 'private_ip', 'hostname', 'region', 'instance_type', 'ssh_key_names', 'file_system_names', 'tags', 'firewall_rulesets', 'actions']), JSON.stringify(d.map((c) => c.name)));
 check('instances: nested objects are lowered to JSON columns (region, instance_type)', typeOf(d, 'region') === 'object' && typeOf(d, 'instance_type') === 'object' && typeOf(d, 'ssh_key_names') === 'array', JSON.stringify(d.map((c) => [c.name, c.type])));
+d = await describe('lambda.instances.vw_instance_costs');
+check('DESCRIBE vw_instance_costs (the view: region, instance_type, gpus, usd_per_hour, usd_per_day, first_healthy, hours_running)', has(d, ['id', 'name', 'status', 'region', 'instance_type', 'gpu_description', 'gpus', 'price_cents_per_hour', 'usd_per_hour', 'usd_per_day', 'first_healthy', 'hours_running', 'ip', 'ssh_key_names']) && d.length === 14, JSON.stringify(d.map((c) => c.name)));
+r = await runSql('SHOW METHODS IN lambda.instances.vw_instance_costs');
+check('vw_instance_costs has no required parameters (an unparameterised view)', r.code === 0 && (r.rows || []).every((m) => !(m.RequiredParams || m.required_params)), r.stderr || JSON.stringify(r.rows));
 d = await describe('lambda.ssh_keys.ssh_keys');
 check('DESCRIBE ssh_keys (id, name, public_key)', has(d, ['id', 'name', 'public_key']), JSON.stringify(d.map((c) => c.name)));
 d = await describe('lambda.filesystems.filesystems');

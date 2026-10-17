@@ -5,7 +5,7 @@
 // given on the command line, printing stackql's stdout/stderr and the wire
 // calls the mock saw for each. Handy when a binding misbehaves.
 //
-// Usage: node tests/integration/probe.mjs "SELECT ..." "EXEC ..." [--env KEY=VALUE ...] [--unset KEY] [--arg --http.response.pageLimit=2]
+// Usage: npm run probe -- "SELECT ..." "EXEC ..." [--env KEY=VALUE ...] [--unset KEY] [--arg --http.response.pageLimit=2]
 
 import { startMockServer } from './mock_lambda_server.mjs';
 import { buildTestRegistry, registryArg, makeRunSql, findStackql } from './harness.mjs';
@@ -19,6 +19,10 @@ for (let i = 0; i < args.length; i++) {
   else if (args[i] === '--unset') { envOverrides[args[++i]] = undefined; }
   else if (args[i] === '--arg') { extraArgs.push(args[++i]); }
   else sqls.push(args[i]);
+}
+if (sqls.length === 0) {
+  console.error('usage: npm run probe -- "SELECT ..." ["EXEC ..."] [--env KEY=VALUE] [--unset KEY] [--arg <stackql flag>]');
+  process.exit(2);
 }
 
 const { server, port, log } = await startMockServer();

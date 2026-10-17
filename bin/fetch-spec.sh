@@ -18,6 +18,10 @@
 # deterministic fixes are applied afterwards by
 # provider-dev/scripts/clean_specs.mjs, which this script runs last.
 #
+# SPEC_NAME, SPEC_URL and SPEC_FILE come from
+# provider-dev/scripts/lib/spec_helpers.mjs (the single source of provider
+# constants).
+#
 # Usage: bin/fetch-spec.sh [--update]
 
 set -euo pipefail
@@ -27,14 +31,23 @@ REPO_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
 DOWNLOAD_DIR="$REPO_ROOT/provider-dev/downloaded"
 PIN_FILE="$REPO_ROOT/provider-dev/config/spec_pin.json"
 
+# Read the constants from the shared helper so they are defined once (the
+# import is relative to the repo root, so no shell path reaches node).
+eval "$(cd "$REPO_ROOT" && node --input-type=module -e "
+const h = await import('./provider-dev/scripts/lib/spec_helpers.mjs');
+console.log('SPEC_NAME=' + JSON.stringify(h.SPEC_NAME));
+console.log('SPEC_URL=' + JSON.stringify(h.SPEC_URL));
+console.log('SPEC_FILE=' + JSON.stringify(h.SPEC_FILE));
+")"
+
 UPDATE=false
 if [ "${1:-}" = "--update" ]; then
   UPDATE=true
 fi
 
-# name|url|filename
+# name|url|filename - one entry per upstream document
 SPECS=(
-  "lambda-cloud-api|https://cloud.lambda.ai/api/v1/openapi.json|lambda-cloud-api.json"
+  "${SPEC_NAME}|${SPEC_URL}|${SPEC_FILE}"
 )
 
 mkdir -p "$DOWNLOAD_DIR"

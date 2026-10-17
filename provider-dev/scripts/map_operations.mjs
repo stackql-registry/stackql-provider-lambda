@@ -42,8 +42,10 @@
 //
 // Rows whose operation no longer exists upstream are kept (so a returning
 // operation regains the same mapping) and reported; --prune drops them.
+// --report prints what the rules derive for every operation, beside the
+// checked-in mapping, and writes nothing (for designing rules).
 //
-// Usage: npm run map-operations [-- --remap] [-- --prune] [-- --out other.csv]
+// Usage: npm run map-operations [-- --remap] [-- --prune] [-- --report] [-- --out other.csv]
 
 import fs from 'fs';
 import path from 'path';
@@ -61,6 +63,7 @@ const csvPath = path.join(repoRoot, 'provider-dev', 'config', 'all_services.csv'
 const args = process.argv.slice(2);
 const remap = args.includes('--remap');
 const prune = args.includes('--prune');
+const report = args.includes('--report');
 
 // ---------------------------------------------------------------------------
 // Index every operation in the split service specs
@@ -98,6 +101,7 @@ for (const required of ['filename', 'path', 'verb', 'operationId', 'stackql_reso
 }
 
 const errors = [];
+const reportRows = [];
 const seenKeys = new Set();
 const stale = [];
 const pinned = [];
@@ -121,6 +125,14 @@ for (const row of rows.slice(1)) {
     continue;
   }
   const m = mapOperation(row[col.path], row[col.verb], entry.op, entry.resolve);
+  if (report) {
+    const service = row[col.filename].replace(/\.yaml$/, '');
+    const current = !row[col.stackql_resource_name] ? '(unmapped)'
+      : row[col.stackql_resource_name] === 'skip_this_resource' ? 'skip_this_resource'
+        : `${row[col.stackql_resource_name]}.${row[col.stackql_method_name]} (${row[col.stackql_verb]})`;
+    const derived = m.skip ? `skip: ${m.skip}` : `${m.resource}.${m.method} (${m.sqlVerb})${m.objectKey ? ` objectKey ${m.objectKey}` : ''}`;
+    reportRows.push({ key: `${row[col.verb].toUpperCase()} ${row[col.path]}`, service, current, derived, same: current === derived.replace(/ objectKey .*$/, '') || (m.skip && current === 'skip_this_resource') });
+  }
 
   if (isLocked(row) && !remap) {
     counts.locked++;
@@ -197,6 +209,20 @@ for (const row of rows.slice(1)) {
     errors.push(`signature clash on ${service}.${resource} ${sqlVerb} [${sig}] (${sigSeen.get(sigKey)} and ${row[col.stackql_method_name]})`);
   }
   sigSeen.set(sigKey, row[col.stackql_method_name]);
+}
+
+if (report) {
+  console.log(`Derived mappings for ${reportRows.length} operation(s) (nothing written):`);
+  const w = Math.max(...reportRows.map((r) => r.key.length));
+  for (const r of reportRows.sort((a, b) => a.service.localeCompare(b.service) || a.key.localeCompare(b.key))) {
+    console.log(`  ${r.service.padEnd(16)} ${r.key.padEnd(w)}  -> ${r.derived}${r.same ? '' : `   [checked in: ${r.current}]`}`);
+  }
+  if (errors.length > 0) {
+    console.log(`
+${errors.length} validation error(s):`);
+    for (const e of errors) console.log(`  ${e}`);
+  }
+  process.exit(0);
 }
 
 if (errors.length > 0) {

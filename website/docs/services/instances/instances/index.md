@@ -581,6 +581,8 @@ tags;
 
 ## Lifecycle Methods
 
+EXEC variables use wire (API) names.
+
 <Tabs
     defaultValue="restart"
     values={[

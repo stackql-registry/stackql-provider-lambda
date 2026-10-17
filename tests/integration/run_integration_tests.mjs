@@ -8,6 +8,8 @@
 //   - the keyed-map instance type projection: one row per type with specs
 //     flattened and the capacity regions as a JSON array, zero-capacity
 //     types included; and the per-region projection (regional_capacity)
+//   - the vw_instance_costs view: region and instance type flattened, price
+//     in USD, hours since first_healthy, one wire read
 //   - a launch INSERT sending array-valued fields and returning instance_ids
 //   - insufficient capacity surfaced as the API's error code
 //   - bulk restart / terminate EXEC carrying the @instance_ids array on the
@@ -84,6 +86,18 @@ try {
   r = await runSql('SELECT id FROM lambda.instances.instances', { LAMBDA_CLOUD_API_KEY: 'wrong-key' });
   check('wrong key -> 401 surfaced with the API error code', r.err && /401/.test(r.err) && /global\/invalid-api-key/.test(r.err), r.err || 'no error');
   const authFailuresAfterNegativeTest = state.authFailures;
+
+  // --- the vw_instance_costs view: nested objects flattened, price in USD
+  mark = log.length;
+  r = await runSql('SELECT id, name, status, region, instance_type, gpu_description, gpus, price_cents_per_hour, usd_per_hour, usd_per_day, first_healthy, hours_running, ssh_key_names FROM lambda.instances.vw_instance_costs');
+  const a10 = r.rows?.find((x) => x.name === 'training-a10');
+  const a10Cents = typeMap.gpu_1x_a10.instance_type.price_cents_per_hour;
+  check('vw_instance_costs: one row per instance with region and instance type flattened (3 rows)', r.rows && r.rows.length === 3 && a10?.region === 'us-east-1' && a10?.instance_type === 'gpu_1x_a10' && a10?.gpu_description === typeMap.gpu_1x_a10.instance_type.gpu_description && a10?.gpus === typeMap.gpu_1x_a10.instance_type.specs.gpus, note(r));
+  check('vw_instance_costs: price in cents, USD per hour and USD per day', a10?.price_cents_per_hour === a10Cents && a10?.usd_per_hour === a10Cents / 100 && a10?.usd_per_day === a10Cents * 24 / 100, note(r));
+  check('vw_instance_costs: hours_running from first_healthy (seeded active instances)', r.rows && r.rows.every((x) => x.first_healthy && typeof x.hours_running === 'number' && x.hours_running > 0), note(r));
+  check('vw_instance_costs issued one instances read', calls(mark, 'GET', '/instances').length === 1, JSON.stringify(log.slice(mark).map((e) => e.path)));
+  r = await runSql('SELECT instance_type, COUNT(*) AS instances, SUM(usd_per_hour) AS usd_per_hour FROM lambda.instances.vw_instance_costs GROUP BY instance_type');
+  check('vw_instance_costs aggregates: run rate by instance type', r.rows && r.rows.length >= 1 && r.rows.find((x) => x.instance_type === 'gpu_1x_a10')?.instances >= 1, note(r));
 
   // --- single-object read and nested objects
   mark = log.length;

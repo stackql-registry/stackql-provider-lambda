@@ -224,6 +224,11 @@ function addInstance(fields, id = newId()) {
     name: fields.name ?? null,
     hostname: fields.hostname ?? `${id.slice(-8)}.cloud.lambda.ai`,
     status: fields.status || 'booting',
+    // when the instance first became healthy (billing starts); null while
+    // booting. Seeded active instances became healthy three minutes after
+    // their launch event.
+    first_healthy: fields.first_healthy ?? ((fields.status || 'booting') === 'booting' ? null
+      : fields.launched_at ? new Date(new Date(fields.launched_at).getTime() + 180000).toISOString().replace('Z', '+00:00') : null),
     ssh_key_names: fields.ssh_key_names || [],
     file_system_names: fields.file_system_names || [],
     file_system_mounts: fields.file_system_mounts || [],
@@ -249,6 +254,7 @@ function readInstance(instance) {
     instance._reads += 1;
     if (instance._reads >= 2) {
       instance.status = 'active';
+      instance.first_healthy = new Date().toISOString().replace('Z', '+00:00');
       instance.ip = '198.51.100.2';
       instance.private_ip = '10.0.2.100';
     }

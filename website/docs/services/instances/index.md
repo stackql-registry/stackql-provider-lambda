@@ -18,7 +18,7 @@ instances service documentation.
 
 :::info[Service Summary]
 
-total resources: __1__  
+total resources: __2__  
 
 :::
 
@@ -28,6 +28,6 @@ total resources: __1__
 <a href="/services/instances/instances/">instances</a>
 </div>
 <div class="providerDocColumn">
-
+<a href="/services/instances/vw_instance_costs/">vw_instance_costs</a>
 </div>
 </div>

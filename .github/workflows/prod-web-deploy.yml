@@ -21,6 +21,8 @@ jobs:
         with:
           fetch-depth: 0
 
+      # website/yarn.lock is written by the first `make website`; commit it
+      # before enabling this workflow (the install below is --frozen-lockfile).
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -59,5 +61,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-        with:
-          working-directory: website/build # Ensures the correct directory is used for deployment

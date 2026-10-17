@@ -5,9 +5,9 @@ Exercises the queries and mutations most likely to be used, against a real,
 dedicated Lambda Cloud account, in three tiers:
 
 ungated (free) - reads: the GPU market query (instance types with capacity
-by region and price), regions, images, the instance inventory and the
-forgot-to-terminate report, SSH keys, filesystems, firewall rules and
-rulesets, audit events; and cost-free writes: an SSH key (created, read,
+by region and price), regions, images, the instance inventory, the
+forgot-to-terminate report and the vw_instance_costs view, SSH keys,
+filesystems, firewall rules and rulesets, audit events; and cost-free writes: an SSH key (created, read,
 deleted), a firewall ruleset (created, updated, deleted), and a REPLACE of
 the inbound firewall rules that adds one rule and restores the original list.
 
@@ -380,6 +380,11 @@ class Smoke:
             ("forgot-to-terminate report (instances joined to hourly price)",
              f"SELECT i.name, i.status, json_extract(i.region, '$.name') AS region, t.name AS instance_type, t.gpus, t.price_cents_per_hour "
              f"FROM {p}.instances.instances i INNER JOIN {p}.instance_types.instance_types t ON json_extract(i.instance_type, '$.name') = t.name"),
+            ("the vw_instance_costs view (region and instance type flattened, price in USD, hours since first_healthy)",
+             f"SELECT id, name, status, region, instance_type, gpus, price_cents_per_hour, usd_per_hour, usd_per_day, first_healthy, hours_running "
+             f"FROM {p}.instances.vw_instance_costs"),
+            ("run rate by instance type (the view aggregated)",
+             f"SELECT instance_type, COUNT(*) AS instances, SUM(usd_per_hour) AS usd_per_hour FROM {p}.instances.vw_instance_costs GROUP BY instance_type"),
             ("SSH keys", f"SELECT id, name, public_key FROM {p}.ssh_keys.ssh_keys"),
             ("filesystems", f"SELECT id, name, mount_point, is_in_use, bytes_used, json_extract(region, '$.name') AS region FROM {p}.filesystems.filesystems"),
             ("filesystems nothing mounts", f"SELECT name, bytes_used FROM {p}.filesystems.filesystems WHERE is_in_use = 0"),
@@ -576,6 +581,9 @@ class Smoke:
                 self.step("forgot-to-terminate report lists the instance with its hourly price",
                           f"SELECT i.id, i.name, i.status, t.price_cents_per_hour FROM {p}.instances.instances i "
                           f"INNER JOIN {p}.instance_types.instance_types t ON json_extract(i.instance_type, '$.name') = t.name WHERE i.status = 'active'",
+                          check=lambda r: any(x["id"] == iid and int(x["price_cents_per_hour"]) == launched["cents"] for x in r))
+                self.step("vw_instance_costs lists the instance with its hourly price and hours_running",
+                          f"SELECT id, instance_type, price_cents_per_hour, usd_per_hour, hours_running FROM {p}.instances.vw_instance_costs WHERE status = 'active'",
                           check=lambda r: any(x["id"] == iid and int(x["price_cents_per_hour"]) == launched["cents"] for x in r))
                 self.step("instance UPDATE (rename, keeping the sweep prefix)", f"UPDATE {p}.instances.instances SET name = '{self.name}-renamed' WHERE id = '{iid}' RETURNING id, name",
                           check=lambda r: len(r) == 1 and r[0]["name"] == f"{self.name}-renamed")

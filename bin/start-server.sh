@@ -67,31 +67,23 @@ echo "Registry path: $REG_PATH"
 echo "Port: $PORT"
 echo "Verify signatures: $VERIFY"
 
-# Binary resolution: $STACKQL, ./stackql, then `stackql` on PATH (the test
-# runners resolve the same way); download into the repo only as a last resort.
-STACKQL_BIN=""
+# Resolve the stackql binary: $STACKQL, ./stackql, `stackql` on PATH, else
+# download the latest release into the repo root (gitignored).
 if [ -n "${STACKQL:-}" ] && [ -x "$STACKQL" ]; then
   STACKQL_BIN="$STACKQL"
 elif [ -x "$BASE_DIR/stackql" ]; then
   STACKQL_BIN="$BASE_DIR/stackql"
-elif command -v stackql >/dev/null 2>&1; then
+elif command -v stackql > /dev/null 2>&1; then
   STACKQL_BIN="$(command -v stackql)"
-fi
-if [ -z "$STACKQL_BIN" ]; then
+else
   echo "StackQL binary not found. Downloading..."
-  
-  # Determine OS and architecture
   OS=$(uname -s | tr '[:upper:]' '[:lower:]')
   ARCH=$(uname -m)
-  
-  # Map architecture to stackql naming
   if [ "$ARCH" = "x86_64" ]; then
     ARCH="amd64"
   elif [ "$ARCH" = "aarch64" ] || [ "$ARCH" = "arm64" ]; then
     ARCH="arm64"
   fi
-  
-  # Set download URL based on OS
   if [ "$OS" = "darwin" ]; then
     DOWNLOAD_URL="https://releases.stackql.io/stackql/latest/stackql_darwin_${ARCH}.zip"
   elif [ "$OS" = "linux" ]; then
@@ -101,8 +93,6 @@ if [ -z "$STACKQL_BIN" ]; then
     echo "Please download stackql manually from https://github.com/stackql/stackql/releases"
     exit 1
   fi
-  
-  # Download and extract
   cd "$BASE_DIR"
   curl -L -o stackql.zip "$DOWNLOAD_URL"
   unzip -o stackql.zip
@@ -111,7 +101,7 @@ if [ -z "$STACKQL_BIN" ]; then
   STACKQL_BIN="$BASE_DIR/stackql"
   echo "StackQL binary downloaded successfully"
 fi
-echo "Using stackql: $STACKQL_BIN ($("$STACKQL_BIN" --version 2>/dev/null | head -1))"
+echo "StackQL binary: $STACKQL_BIN ($("$STACKQL_BIN" --version 2>/dev/null | head -1))"
 
 # Set registry configuration
 if [ "$VERIFY" = "true" ]; then
