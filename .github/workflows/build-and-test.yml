@@ -1,0 +1,245 @@
+name: build-and-test
+
+# Build the lambda provider from the committed spec pin and run every
+# credential-free test layer on each push / PR; the ungated live smoke tier
+# (reads and cost-free writes) runs only where the API key secret is
+# configured; the billable instance and filesystem lifecycles run only when
+# requested on a manual dispatch; a scheduled spec-drift job diffs the served
+# spec against the pin and opens an issue when it moves (drift is expected
+# and must be reviewed, never silent).
+
+on:
+  push:
+    branches: [main, 'feature/**']
+    paths-ignore: ['website/**']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['website/**']
+  schedule:
+    - cron: '23 3 * * 1'   # weekly spec-drift check (Monday 03:23 UTC)
+  workflow_dispatch:
+    inputs:
+      instance_lifecycle:
+        description: 'BILLABLE (cents): run the gated instance launch -> active -> terminate lifecycle'
+        type: boolean
+        default: false
+      filesystem_lifecycle:
+        description: 'BILLABLE (storage): run the gated filesystem create / delete lifecycle'
+        type: boolean
+        default: false
+
+# one live job at a time: the API allows one request per second per account
+concurrency:
+  group: lambda-live-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-test:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    # Consumed by the smoke jobs' `if`: a job-level condition cannot read
+    # secrets or another job's step outputs directly, so the gate is computed
+    # here and exported.
+    outputs:
+      smoke_creds: ${{ steps.creds.outputs.present }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # check-mappings compares against the committed baseline
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # puts the latest stackql on PATH; bin/start-server.sh and the test
+      # runners resolve it from there
+      - name: Install stackql
+        uses: stackql/setup-stackql@v2
+
+      - name: stackql version
+        run: stackql --version
+
+      # Only presence is recorded, never the value. The notice is raised only
+      # where the smoke job would otherwise have run (not a pull request), so
+      # PRs from forks stay quiet.
+      - name: Detect whether the smoke credentials are configured
+        id: creds
+        env:
+          LAMBDA_CLOUD_API_KEY: ${{ secrets.LAMBDA_CLOUD_API_KEY }}
+        run: |
+          if [ -n "$LAMBDA_CLOUD_API_KEY" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+              echo "::notice title=Live smoke suite skipped::LAMBDA_CLOUD_API_KEY is not configured - the smoke job was skipped. Credential-free coverage still ran via the mock-server integration suite."
+            fi
+          fi
+
+      # Drift is reported, not fatal, here: the committed pin is what gets
+      # built and tested (fetch-spec writes nothing on drift). The spec-drift
+      # job below opens the review issue.
+      - name: Verify the pinned spec against upstream (warns on drift)
+        run: |
+          if ! make fetch-spec; then
+            echo "::warning title=Spec drift::The served spec no longer matches provider-dev/config/spec_pin.json - run 'make refresh-spec && make build && make test' and review the diff. Building from the committed pin."
+          fi
+
+      - name: Build provider from the committed pin (clean, inventory, split, mappings, normalize, generate, post-process)
+        run: make clean-specs inventory split mappings pre-normalize normalize generate
+
+      # provider-dev/downloaded is included: the cleaned build input is derived
+      # from the committed snapshot and must reproduce byte-for-byte.
+      - name: Fail on uncommitted generation drift
+        run: |
+          git add -N .
+          if ! git diff --quiet -- provider-dev/openapi provider-dev/config provider-dev/source provider-dev/downloaded; then
+            echo "Generated output differs from the committed artifacts - run 'make build' and commit (a diff in provider-dev/config/all_services.csv is a mapping change: review it as a breaking-change candidate)."
+            git diff --stat -- provider-dev/openapi provider-dev/config provider-dev/source provider-dev/downloaded
+            exit 1
+          fi
+
+      - name: Offline validation
+        run: make test-offline
+
+      - name: Integration tests (mock Lambda Cloud API)
+        run: make test-integration
+
+      - name: Meta-route tests
+        run: make test-meta
+
+      - name: Generate docs (sanity - the site build runs on the web workflows)
+        run: make docs
+
+  smoke:
+    # Live smoke suite against the dedicated dev account: reads and cost-free
+    # writes only. Skipped at the job level, so no runner is consumed, on
+    # pull requests (secrets are not available to forks), on the schedule and
+    # until the secret is configured (a build-and-test output). Never the
+    # billable lifecycles - those are the smoke-billable job below.
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: >-
+      github.event_name != 'pull_request' &&
+      github.event_name != 'schedule' &&
+      needs.build-and-test.outputs.smoke_creds == 'true'
+    env:
+      LAMBDA_CLOUD_API_KEY: ${{ secrets.LAMBDA_CLOUD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Live smoke suite (reads, SSH key, firewall ruleset, firewall rules)
+        run: make smoke
+
+  smoke-billable:
+    # The gated lifecycles. Never triggered by a push: manual dispatch with
+    # the matching input ticked. The instance is terminated within the run,
+    # and every smoke run starts by terminating any stackql-smoke-* instance
+    # it finds. The final step sweeps even when the job fails or is cancelled.
+    runs-on: ubuntu-latest
+    needs: [build-and-test, smoke]
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.instance_lifecycle || inputs.filesystem_lifecycle) &&
+      needs.build-and-test.outputs.smoke_creds == 'true'
+    timeout-minutes: 30
+    env:
+      LAMBDA_CLOUD_API_KEY: ${{ secrets.LAMBDA_CLOUD_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Gated filesystem lifecycle
+        if: inputs.filesystem_lifecycle
+        run: make smoke-filesystem
+
+      - name: Gated instance lifecycle (launch, poll to active, terminate)
+        if: inputs.instance_lifecycle
+        run: make smoke-instance
+
+      - name: Sweep (always - terminates any stackql-smoke instance left behind)
+        if: always()
+        run: make smoke-cleanup
+
+  spec-drift:
+    # Diff the served spec against the pin on a schedule and on demand, and
+    # open a labelled issue when it moves. The spec URL is not versioned, so
+    # drift is expected and must be reviewed, never silent.
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.instance_lifecycle && !inputs.filesystem_lifecycle)
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch and compare against the pin
+        id: drift
+        run: |
+          set +e
+          make fetch-spec > fetch.log 2>&1
+          rc=$?
+          set -e
+          cat fetch.log
+          if [ "$rc" -eq 0 ]; then
+            echo "drift=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "drift=true" >> "$GITHUB_OUTPUT"
+            # materialise the diff for the issue body (refresh into the working tree only)
+            npm run fetch-spec -- --update > /dev/null 2>&1 || true
+            git diff --stat -- provider-dev/downloaded provider-dev/config/spec_pin.json > drift.txt || true
+            cat drift.txt
+          fi
+
+      - name: Report drift
+        if: steps.drift.outputs.drift == 'true'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const stat = fs.existsSync('drift.txt') ? fs.readFileSync('drift.txt', 'utf8') : '(diff unavailable)';
+            const title = 'Upstream spec drift detected';
+            const body = 'The upstream spec at https://cloud.lambda.ai/api/v1/openapi.json no longer matches the pin in provider-dev/config/spec_pin.json.\n\n```\n' + stat + '\n```\nRun `make refresh-spec && make build && make test`, review the generated diff (new or removed operations in provider-dev/config/endpoint_inventory.csv, new rows in provider-dev/config/all_services.csv - existing rows are locked and `make check-mappings` reports anything breaking - changed schemas, vendor labelling), update NOTES.md, and commit.';
+            await core.summary.addHeading(title).addCodeBlock(stat).write();
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'spec-drift'
+            });
+            if (issues.some(i => i.title === title)) return;
+            await github.rest.issues.create({
+              owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['spec-drift']
+            });

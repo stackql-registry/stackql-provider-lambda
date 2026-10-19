@@ -1,0 +1,20 @@
+{
+  "specs": {
+    "lambda-cloud-api": {
+      "url": "https://cloud.lambda.ai/api/v1/openapi.json",
+      "filename": "lambda-cloud-api.json",
+      "sha256": "ebfed42bb61d0d50e12a7005b920c6c1315d31135cea70f3fdbcb0c9ef6b3c42",
+      "bytes": 276655,
+      "fetched": "2026-10-06",
+      "openapi": "3.1.0",
+      "title": "Lambda Cloud API",
+      "version": "1.10.0",
+      "servers": [
+        "https://cloud.lambda.ai/",
+        "https://cloud.lambdalabs.com/"
+      ],
+      "paths": 24,
+      "operations": 35
+    }
+  }
+}

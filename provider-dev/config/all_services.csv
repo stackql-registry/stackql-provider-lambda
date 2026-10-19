@@ -1,0 +1,36 @@
+filename,path,operationId,formatted_op_id,verb,response_object,tags,formatted_tags,stackql_resource_name,stackql_method_name,stackql_verb,stackql_object_key,op_description
+audit.yaml,/audit-events,getAuditEvents,get_audit_events,get,,Audit Events,audit events,audit_events,list,select,$.data,Get audit events
+filesystems.yaml,/file-systems,listFileSystemsDeprecated,list_file_systems_deprecated,get,,Filesystems,filesystems,skip_this_resource,list_file_systems_deprecated,select,$.data,List filesystems (deprecated path)
+filesystems.yaml,/filesystems,listFilesystems,list_filesystems,get,,Filesystems,filesystems,filesystems,list,select,$.data,List filesystems
+filesystems.yaml,/filesystems,createFilesystem,create_filesystem,post,,Filesystems,filesystems,filesystems,create,insert,,Create filesystem
+filesystems.yaml,/filesystems/{id},filesystemDelete,filesystem_delete,delete,,Filesystems,filesystems,filesystems,delete,delete,,Delete filesystem
+firewall.yaml,/firewall-rules,firewallRulesList,firewall_rules_list,get,,Firewalls,firewalls,firewall_rules,list,select,$.data,List inbound firewall rules
+firewall.yaml,/firewall-rules,firewallRulesSet,firewall_rules_set,put,,Firewalls,firewalls,firewall_rules,replace,replace,,Replace inbound firewall rules
+firewall.yaml,/firewall-rulesets,firewallRulesetsList,firewall_rulesets_list,get,,Firewalls,firewalls,firewall_rulesets,list,select,$.data,List firewall rulesets
+firewall.yaml,/firewall-rulesets,createFirewallRuleset,create_firewall_ruleset,post,,Firewalls,firewalls,firewall_rulesets,create,insert,,Create firewall ruleset
+firewall.yaml,/firewall-rulesets/{id},getFirewallRuleset,get_firewall_ruleset,get,,Firewalls,firewalls,firewall_rulesets,get,select,$.data,Retrieve firewall ruleset details
+firewall.yaml,/firewall-rulesets/{id},updateFirewallRuleset,update_firewall_ruleset,patch,,Firewalls,firewalls,firewall_rulesets,update,update,,Update firewall ruleset
+firewall.yaml,/firewall-rulesets/{id},deleteFirewallRuleset,delete_firewall_ruleset,delete,,Firewalls,firewalls,firewall_rulesets,delete,delete,,Delete firewall ruleset
+firewall.yaml,/firewall-rulesets/global,getGlobalFirewallRuleset,get_global_firewall_ruleset,get,,Firewalls,firewalls,global_firewall_ruleset,get,select,$.data,Retrieve global firewall ruleset details
+firewall.yaml,/firewall-rulesets/global,updateGlobalFirewallRuleset,update_global_firewall_ruleset,patch,,Firewalls,firewalls,global_firewall_ruleset,update,update,,Update global firewall ruleset
+images.yaml,/images,listImages,list_images,get,,Images,images,images,list,select,$.data,List available images
+instance_types.yaml,/instance-types,listInstanceTypes,list_instance_types,get,,Instances,instances,instance_types,list,select,$.data,List available instance types
+instances.yaml,/instance-operations/launch,launchInstance,launch_instance,post,,Instances,instances,instances,launch,insert,,Launch instances
+instances.yaml,/instance-operations/restart,restartInstance,restart_instance,post,,Instances,instances,instances,restart,exec,,Restart instances
+instances.yaml,/instance-operations/terminate,terminateInstance,terminate_instance,post,,Instances,instances,instances,terminate,exec,,Terminate instances
+instances.yaml,/instances,listInstances,list_instances,get,,Instances,instances,instances,list,select,$.data,List running instances
+instances.yaml,/instances/{id},getInstance,get_instance,get,,Instances,instances,instances,get,select,$.data,Retrieve instance details
+instances.yaml,/instances/{id},postInstance,post_instance,post,,Instances,instances,instances,update,update,,Update instance details
+regions.yaml,/regions,listRegions,list_regions,get,,Regions,regions,regions,list,select,$.data,List regions
+ssh_keys.yaml,/ssh-keys,listSSHKeys,list_sshkeys,get,,SSH keys,ssh keys,ssh_keys,list,select,$.data,List your SSH keys
+ssh_keys.yaml,/ssh-keys,addSSHKey,add_sshkey,post,,SSH keys,ssh keys,ssh_keys,create,insert,,Add an SSH key
+ssh_keys.yaml,/ssh-keys/{id},deleteSSHKey,delete_sshkey,delete,,SSH keys,ssh keys,ssh_keys,delete,delete,,Delete an SSH key
+support.yaml,/tickets,listTickets,list_tickets,get,,Support Tickets,support tickets,tickets,list,select,$.data.tickets,List support tickets
+support.yaml,/tickets,createTicket,create_ticket,post,,Support Tickets,support tickets,tickets,create,insert,,Create a support ticket
+support.yaml,/tickets/{ticket_id},getTicket,get_ticket,get,,Support Tickets,support tickets,tickets,get,select,$.data,Get a support ticket
+support.yaml,/tickets/{ticket_id},updateTicket,update_ticket,patch,,Support Tickets,support tickets,tickets,update,update,,Update a support ticket
+support.yaml,/tickets/{ticket_id}/attachments,listAttachments,list_attachments,get,,Support Tickets,support tickets,ticket_attachments,list,select,$.data.attachments,List ticket attachments
+support.yaml,/tickets/{ticket_id}/attachments,initiateAttachmentUpload,initiate_attachment_upload,post,,Support Tickets,support tickets,ticket_attachments,create,insert,,Initiate attachment upload
+support.yaml,/tickets/{ticket_id}/attachments/{attachment_id},deleteAttachment,delete_attachment,delete,,Support Tickets,support tickets,ticket_attachments,delete,delete,,Delete attachment
+support.yaml,/tickets/{ticket_id}/attachments/{attachment_id}/complete,completeAttachmentUpload,complete_attachment_upload,post,,Support Tickets,support tickets,ticket_attachments,complete,exec,,Complete attachment upload
+support.yaml,/tickets/{ticket_id}/attachments/{attachment_id}/download,getAttachmentDownloadUrl,get_attachment_download_url,get,,Support Tickets,support tickets,ticket_attachment_download_urls,get,select,$.data,Get attachment download URL
