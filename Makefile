@@ -47,6 +47,9 @@ SOURCE_PROJECT ?= https://github.com/stackql-registry/stackql-provider-$(PROVIDE
 # README share a single source of truth:
 #   servers.json          the literal https://cloud.lambda.ai/api/v1
 #   provider_config.json  bearer auth from LAMBDA_CLOUD_API_KEY
+#   skip_files.json       split service specs left out of the provider (iam:
+#                         the identity and access surface, out of scope
+#                         pending review - NOTES.md finding 20)
 # No pagination config is passed here: the token-paginated lists (audit
 # events, instances, tickets) carry page_token at different depths, so
 # post_process.mjs sets the pagination config per service.
@@ -120,6 +123,7 @@ generate: ## generate the provider (bearer auth, literal server, naive request b
 	  --config-path $(CONFIG_DIR)/all_services.csv \
 	  --servers $(CONFIG_DIR)/servers.json \
 	  --provider-config $(CONFIG_DIR)/provider_config.json \
+	  --skip-files $(CONFIG_DIR)/skip_files.json \
 	  --naive-req-body-translate \
 	  --overwrite
 	$(MAKE) post-process

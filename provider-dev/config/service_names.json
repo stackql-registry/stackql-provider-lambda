@@ -1,5 +1,5 @@
 {
-  "description": "Ordered path rules assigning every operation to a service (first match wins), and the title and description of each service. Paths are the cleaned paths - the /api/v1 prefix lives in the server URL. The vendor's tags cannot carry the split: instance types are tagged Instances. An operation path that matches no rule fails the inventory and the split without writing.",
+  "description": "Ordered path rules assigning every operation to a service (first match wins), and the title and description of each service. Paths are the cleaned paths - the /api/v1 prefix lives in the server URL. The vendor's tags cannot carry the split: instance types are tagged Instances. An operation path that matches no rule fails the inventory and the split without writing. The iam rule collects the identity, access and workspace operations of the 2026-12 spec, which are out of scope pending review: skipReason in lib/spec_helpers.mjs skips them and generate leaves iam.yaml out (skip_files.json), so iam has no title or description here (NOTES.md finding 20).",
   "rules": [
     { "pathRegex": "^/instance-types$", "service": "instance_types" },
     { "pathRegex": "^/(instances|instance-operations)(/|$)", "service": "instances" },
@@ -9,7 +9,8 @@
     { "pathRegex": "^/(file-systems|filesystems)(/|$)", "service": "filesystems" },
     { "pathRegex": "^/firewall-(rules|rulesets)(/|$)", "service": "firewall" },
     { "pathRegex": "^/audit-events$", "service": "audit" },
-    { "pathRegex": "^/tickets(/|$)", "service": "support" }
+    { "pathRegex": "^/tickets(/|$)", "service": "support" },
+    { "pathRegex": "^/(account|api-keys|groups|identities|identity|roles|workspaces)(/|$)", "service": "iam" }
   ],
   "services": {
     "instance_types": {

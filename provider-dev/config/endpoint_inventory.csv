@@ -1,28 +1,61 @@
 method,path,operation_id,tag,path_params,query_params,has_request_body,envelope,envelope_key,bulk_array,update_verb,pagination,billable,proposed_service,proposed_resource,proposed_method,proposed_verb,skip_reason
+get,/account,getCurrentAccount,Account,,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/api-keys,listApiKeys,API keys,,page_size;page_token;name;status;identity_id;identity_type,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/api-keys/{key_id},getApiKey,API keys,key_id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/api-keys/{key_id},deleteApiKey,API keys,key_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
 get,/audit-events,getAuditEvents,Audit Events,,start;end;page_token;resource_type,n,data-array,$.data,,,page_token -> $.page_token,,audit,audit_events,list,select,
-get,/file-systems,listFileSystemsDeprecated,Filesystems,,,n,data-array,$.data,,,,,filesystems,,,,deprecated alias of GET /filesystems
-get,/filesystems,listFilesystems,Filesystems,,,n,data-array,$.data,,,,,filesystems,filesystems,list,select,
+get,/file-systems,listFileSystemsDeprecated,Filesystems,,workspace_id,n,data-array,$.data,,,,,filesystems,,,,deprecated alias of GET /filesystems
+get,/filesystems,listFilesystems,Filesystems,,workspace_id,n,data-array,$.data,,,,,filesystems,filesystems,list,select,
 post,/filesystems,createFilesystem,Filesystems,,,y,data-object,$.data,,,,filesystem_storage,filesystems,filesystems,create,insert,
 delete,/filesystems/{id},filesystemDelete,Filesystems,id,,n,data-object,$.data,deleted_ids:out,,,,filesystems,filesystems,delete,delete,
 get,/firewall-rules,firewallRulesList,Firewalls,,,n,data-array,$.data,,,,,firewall,firewall_rules,list,select,
 put,/firewall-rules,firewallRulesSet,Firewalls,,,y,data-array,$.data,,put,,,firewall,firewall_rules,replace,replace,
-get,/firewall-rulesets,firewallRulesetsList,Firewalls,,,n,data-array,$.data,,,,,firewall,firewall_rulesets,list,select,
+get,/firewall-rulesets,firewallRulesetsList,Firewalls,,workspace_id,n,data-array,$.data,,,,,firewall,firewall_rulesets,list,select,
 post,/firewall-rulesets,createFirewallRuleset,Firewalls,,,y,data-object,$.data,,,,,firewall,firewall_rulesets,create,insert,
-get,/firewall-rulesets/global,getGlobalFirewallRuleset,Firewalls,,,n,data-object,$.data,,,,,firewall,global_firewall_ruleset,get,select,
+get,/firewall-rulesets/global,getGlobalFirewallRuleset,Firewalls,,workspace_id,n,data-object,$.data,,,,,firewall,global_firewall_ruleset,get,select,
 patch,/firewall-rulesets/global,updateGlobalFirewallRuleset,Firewalls,,,y,data-object,$.data,,patch,,,firewall,global_firewall_ruleset,update,update,
 get,/firewall-rulesets/{id},getFirewallRuleset,Firewalls,id,,n,data-object,$.data,,,,,firewall,firewall_rulesets,get,select,
 patch,/firewall-rulesets/{id},updateFirewallRuleset,Firewalls,id,,y,data-object,$.data,,patch,,,firewall,firewall_rulesets,update,update,
 delete,/firewall-rulesets/{id},deleteFirewallRuleset,Firewalls,id,,n,data-empty,,,,,,firewall,firewall_rulesets,delete,delete,
-get,/images,listImages,Images,,,n,data-array,$.data,,,,,images,images,list,select,
+get,/groups,listGroups,Groups,,page_size;page_token,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/groups,createGroup,Groups,,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/groups/{group_id},getGroup,Groups,group_id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+patch,/groups/{group_id},updateGroup,Groups,group_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/groups/{group_id},deleteGroup,Groups,group_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/groups/{group_id}/memberships,listGroupMemberships,Groups,group_id,page_size;page_token;search;identity_type,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/groups/{group_id}/memberships,createGroupMembership,Groups,group_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/groups/{group_id}/memberships/{membership_id},getGroupMembership,Groups,group_id;membership_id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/groups/{group_id}/memberships/{membership_id},deleteGroupMembership,Groups,group_id;membership_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/groups/{group_id}/role-assignments,listGroupRoleAssignments,Groups,group_id,page_size;page_token;scope;workspace_id,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/groups/{group_id}/role-assignments,createGroupRoleAssignment,Groups,group_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/groups/{group_id}/role-assignments/{assignment_id},deleteGroupRoleAssignment,Groups,group_id;assignment_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/groups/{group_id}/workspaces,listGroupWorkspaces,Groups,group_id,page_size;page_token,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identities,listIdentities,Identities,,page_size;page_token;identity_type;search,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/identities,createIdentity,Identities,,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identities/{identity_id},getIdentity,Identities,identity_id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+patch,/identities/{identity_id},updateIdentity,Identities,identity_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/identities/{identity_id},deleteIdentity,Identities,identity_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identities/{identity_id}/api-keys,listIdentityApiKeys,Identities,identity_id,page_size;page_token;status,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/identities/{identity_id}/api-keys,createIdentityApiKey,Identities,identity_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identities/{identity_id}/groups,listIdentityGroups,Identities,identity_id,page_size;page_token;search,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identities/{identity_id}/role-assignments,listIdentityRoleAssignments,Identities,identity_id,page_size;page_token;scope;workspace_id;include_inherited;source;source_group_id;search,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/identities/{identity_id}/role-assignments,createIdentityRoleAssignment,Identities,identity_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/identities/{identity_id}/role-assignments/{assignment_id},deleteIdentityRoleAssignment,Identities,identity_id;assignment_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identities/{identity_id}/workspaces,listIdentityWorkspaces,Identities,identity_id,page_size;page_token,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/identity,getCurrentIdentity,Identities,,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+patch,/identity,updateCurrentIdentity,Identities,,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/images,listImages,Images,,workspace_id,n,data-array,$.data,,,,,images,images,list,select,
 post,/instance-operations/launch,launchInstance,Instances,,,y,data-object,$.data,instance_ids:out,,,instance_hours,instances,instances,launch,insert,
 post,/instance-operations/restart,restartInstance,Instances,,,y,data-object,$.data,instance_ids:in;restarted_instances:out,,,,instances,instances,restart,exec,
 post,/instance-operations/terminate,terminateInstance,Instances,,,y,data-object,$.data,instance_ids:in;terminated_instances:out,,,,instances,instances,terminate,exec,
-get,/instance-types,listInstanceTypes,Instances,,,n,data-keyed-map,$.data,,,,,instance_types,instance_types,list,select,
-get,/instances,listInstances,Instances,,page_size;page_token;cluster_id,n,data-array,$.data,,,page_token -> $.page_token,,instances,instances,list,select,
+get,/instance-types,listInstanceTypes,Instances,,workspace_id,n,data-keyed-map,$.data,,,,,instance_types,instance_types,list,select,
+get,/instances,listInstances,Instances,,page_size;page_token;cluster_id;workspace_id,n,data-array,$.data,,,page_token -> $.page_token,,instances,instances,list,select,
 get,/instances/{id},getInstance,Instances,id,,n,data-object,$.data,,,,,instances,instances,get,select,
 post,/instances/{id},postInstance,Instances,id,,y,data-object,$.data,,post,,,instances,instances,update,update,
 get,/regions,listRegions,Regions,,,n,data-array,$.data,,,,,regions,regions,list,select,
-get,/ssh-keys,listSSHKeys,SSH keys,,,n,data-array,$.data,,,,,ssh_keys,ssh_keys,list,select,
+get,/roles,listRoles,Roles,,page_size;page_token;search;role_type;is_builtin;permission_ids;order_by;direction,n,data-array,$.data,,,page_token -> $.page_token,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/roles/{role_id},getRole,Roles,role_id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/ssh-keys,listSSHKeys,SSH keys,,workspace_id,n,data-array,$.data,,,,,ssh_keys,ssh_keys,list,select,
 post,/ssh-keys,addSSHKey,SSH keys,,,y,data-object,$.data,,,,,ssh_keys,ssh_keys,create,insert,
 delete,/ssh-keys/{id},deleteSSHKey,SSH keys,id,,n,data-empty,,,,,,ssh_keys,ssh_keys,delete,delete,
 get,/tickets,listTickets,Support Tickets,,status;type;severity;priority;device_serial;order_by;direction;page_token,n,data-wrapped-array,$.data.tickets,,,page_token -> $.data.page_token,,support,tickets,list,select,
@@ -34,3 +67,12 @@ post,/tickets/{ticket_id}/attachments,initiateAttachmentUpload,Support Tickets,t
 delete,/tickets/{ticket_id}/attachments/{attachment_id},deleteAttachment,Support Tickets,ticket_id;attachment_id,,n,data-empty,,,,,,support,ticket_attachments,delete,delete,
 post,/tickets/{ticket_id}/attachments/{attachment_id}/complete,completeAttachmentUpload,Support Tickets,ticket_id;attachment_id,,n,data-object,$.data,,,,,support,ticket_attachments,complete,exec,
 get,/tickets/{ticket_id}/attachments/{attachment_id}/download,getAttachmentDownloadUrl,Support Tickets,ticket_id;attachment_id,,n,data-object,$.data,,,,,support,ticket_attachment_download_urls,get,select,
+get,/workspaces,listWorkspaces,Workspaces,,view,n,data-array,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/workspaces,createWorkspace,Workspaces,,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/workspaces/{id},getWorkspace,Workspaces,id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+patch,/workspaces/{id},updateWorkspace,Workspaces,id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/workspaces/{id},deleteWorkspace,Workspaces,id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/workspaces/{workspace_id}/memberships,listWorkspaceMemberships,Workspaces,workspace_id,,n,data-array,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+post,/workspaces/{workspace_id}/memberships,createWorkspaceMembership,Workspaces,workspace_id,,y,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+get,/workspaces/{workspace_id}/memberships/{membership_id},getWorkspaceMembership,Workspaces,workspace_id;membership_id,,n,data-object,$.data,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)
+delete,/workspaces/{workspace_id}/memberships/{membership_id},deleteWorkspaceMembership,Workspaces,workspace_id;membership_id,,n,data-empty,,,,,,iam,,,,identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)

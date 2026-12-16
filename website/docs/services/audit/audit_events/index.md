@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the audit_events resource in the lambda audit service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -164,7 +164,7 @@ The following methods are available for this resource:
     <td><CopyableCode code="select" /></td>
     <td></td>
     <td><a href="#parameter-start"><code>start</code></a>, <a href="#parameter-end"><code>end</code></a>, <a href="#parameter-page_token"><code>page_token</code></a>, <a href="#parameter-resource_type"><code>resource_type</code></a></td>
-    <td>Retrieves a list of audit events that have occurred in your account. To view the full catalog of possible audit events, visit &#91;Access and security &gt; Audit logs&#93;(https:​//docs.lambda.ai/public-cloud/access-security#audit-logs) in the Lambda Cloud documentation.</td>
+    <td>Retrieves a list of audit events that have occurred in your account. To view the full catalog of possible audit events, visit &#91;Access and security &gt; Audit logs&#93;(https:​//docs.lambda.com/public-cloud/access-security#audit-logs) in the Lambda Cloud documentation.</td>
 </tr>
 </tbody>
 </table>
@@ -215,7 +215,7 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 >
 <TabItem value="list">
 
-Retrieves a list of audit events that have occurred in your account. To view the full catalog of possible audit events, visit [Access and security &gt; Audit logs](https://docs.lambda.ai/public-cloud/access-security#audit-logs) in the Lambda Cloud documentation.
+Retrieves a list of audit events that have occurred in your account. To view the full catalog of possible audit events, visit [Access and security &gt; Audit logs](https://docs.lambda.com/public-cloud/access-security#audit-logs) in the Lambda Cloud documentation.
 
 ```sql
 SELECT
