@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the instances resource in the lambda instances service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -59,6 +59,11 @@ The following fields are returned by `SELECT` queries:
     <td><CopyableCode code="name" /></td>
     <td><code>string</code></td>
     <td>If set, the user-provided name of the instance. (example: My Instance)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace that owns the instance. (example: c8f3a2b17ff041399e34823a0be62549)</td>
 </tr>
 <tr>
     <td><CopyableCode code="actions" /></td>
@@ -163,6 +168,11 @@ The following fields are returned by `SELECT` queries:
     <td><CopyableCode code="name" /></td>
     <td><code>string</code></td>
     <td>If set, the user-provided name of the instance. (example: My Instance)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace that owns the instance. (example: c8f3a2b17ff041399e34823a0be62549)</td>
 </tr>
 <tr>
     <td><CopyableCode code="actions" /></td>
@@ -275,7 +285,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td><a href="#parameter-page_size"><code>page_size</code></a>, <a href="#parameter-page_token"><code>page_token</code></a>, <a href="#parameter-cluster_id"><code>cluster_id</code></a></td>
+    <td><a href="#parameter-page_size"><code>page_size</code></a>, <a href="#parameter-page_token"><code>page_token</code></a>, <a href="#parameter-cluster_id"><code>cluster_id</code></a>, <a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Retrieves a list of your running instances.<br /><br />Pagination is opt-in. If you send neither `page_size` nor `page_token`, the response contains every instance, oldest first, and `page_token` is null. If you send either, results are paged newest first, `page_size` (default 50) per page; pass the returned `page_token` to get the next page.</td>
 </tr>
 <tr>
@@ -335,12 +345,17 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
 <tr id="parameter-page_size">
     <td><CopyableCode code="page_size" /></td>
     <td><code>integer</code></td>
-    <td>Maximum number of results per page (1-100, default 50).</td>
+    <td>Maximum number of results per page. Can be between 1 and 100. The default is 50.</td>
 </tr>
 <tr id="parameter-page_token">
     <td><CopyableCode code="page_token" /></td>
     <td><code>string</code></td>
     <td>A page token for cursor-based pagination.</td>
+</tr>
+<tr id="parameter-workspace_id">
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace to filter by</td>
 </tr>
 </tbody>
 </table>
@@ -362,6 +377,7 @@ Retrieves the details of a specific instance, including whether or not the insta
 SELECT
 id,
 name,
+workspace_id,
 actions,
 file_system_mounts,
 file_system_names,
@@ -391,6 +407,7 @@ Retrieves a list of your running instances.<br /><br />Pagination is opt-in. If 
 SELECT
 id,
 name,
+workspace_id,
 actions,
 file_system_mounts,
 file_system_names,
@@ -411,6 +428,7 @@ FROM lambda.instances.instances
 WHERE page_size = '{{ page_size }}'
 AND page_token = '{{ page_token }}'
 AND cluster_id = '{{ cluster_id }}'
+AND workspace_id = '{{ workspace_id }}'
 ;
 ```
 </TabItem>
@@ -442,7 +460,8 @@ name,
 image,
 user_data,
 tags,
-firewall_rulesets
+firewall_rulesets,
+workspace_id
 )
 SELECT 
 '{{ region_name }}' /* required */,
@@ -455,7 +474,8 @@ SELECT
 '{{ image }}',
 '{{ user_data }}',
 '{{ tags }}',
-'{{ firewall_rulesets }}'
+'{{ firewall_rulesets }}',
+'{{ workspace_id }}'
 RETURNING
 instance_ids
 ;
@@ -530,6 +550,11 @@ instance_ids
         The firewall rulesets must exist in the same region as the instance.
       value:
         - id: "{{ id }}"
+    - name: workspace_id
+      value: "{{ workspace_id }}"
+      description: |
+        The workspace ID to associate with the instance. When specified, the instance
+        will be created within the specified workspace.
 `}</CodeBlock>
 
 </TabItem>
@@ -558,6 +583,7 @@ id = '{{ id }}' --required
 RETURNING
 id,
 name,
+workspace_id,
 actions,
 file_system_mounts,
 file_system_names,

@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the regional_capacity resource in the lambda instance_types service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -130,7 +130,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td></td>
+    <td><a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Retrieves a list of the instance types currently offered on Lambda's public cloud, as well as details about each type. Details include resource specifications, pricing, and regional availability.<br /><br />Capacity is point-in-time: the regions reported are those with capacity at the moment of the request, and they change continuously.</td>
 </tr>
 </tbody>
@@ -149,6 +149,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     </tr>
 </thead>
 <tbody>
+<tr id="parameter-workspace_id">
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace to filter by</td>
+</tr>
 </tbody>
 </table>
 
@@ -178,6 +183,7 @@ region_description,
 storage_gib,
 vcpus
 FROM lambda.instance_types.regional_capacity
+WHERE workspace_id = '{{ workspace_id }}'
 ;
 ```
 </TabItem>

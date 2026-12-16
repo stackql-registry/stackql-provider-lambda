@@ -239,14 +239,26 @@ export function deriveResource(pathKey, verb) {
 
 // Skip rules for operations that stay visible in the CSV artifacts but are
 // not mapped to StackQL methods. Every operation in the API is exposed
-// except documented duplicates.
+// except documented duplicates and the out-of-scope services below.
 //   GET /file-systems - deprecated upstream (2026-10 spec) in favour of
 //   GET /filesystems, the spelling every other filesystem operation uses;
 //   the two return identical responses, so the deprecated path would only
 //   produce a duplicate filesystems.list.
+//   iam - the identity, access and workspace operations the 2026-12 spec
+//   added (account, current identity, identities, API keys, groups, roles,
+//   workspaces, their memberships and role assignments: 42 operations).
+//   They are outside the provider's documented scope (AGENTS.md) until a
+//   reviewed change maps them (NOTES.md finding 20). The service_names.json
+//   rule routes them to `iam` so the inventory and the split stay complete;
+//   generate leaves iam.yaml out (provider-dev/config/skip_files.json).
+export const OUT_OF_SCOPE_SERVICES = {
+  iam: 'identity and access surface added upstream 2026-12 - out of scope pending review (NOTES.md finding 20)'
+};
+let resolveSkipService;
 export function skipReason(pathKey, verb) {
   if (verb === 'get' && pathKey === '/file-systems') return 'deprecated alias of GET /filesystems';
-  return '';
+  resolveSkipService ??= makeServiceResolver();
+  return OUT_OF_SCOPE_SERVICES[resolveSkipService(pathKey)] || '';
 }
 
 // Maps one operation to { resource, method, sqlVerb, objectKey } or

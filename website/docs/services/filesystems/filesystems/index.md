@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the filesystems resource in the lambda filesystems service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -58,6 +58,11 @@ The following fields are returned by `SELECT` queries:
     <td><CopyableCode code="name" /></td>
     <td><code>string</code></td>
     <td>The name of the filesystem. (example: my-filesystem)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The workspace in which the filesystem was created.</td>
 </tr>
 <tr>
     <td><CopyableCode code="bytes_used" /></td>
@@ -113,7 +118,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td></td>
+    <td><a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Retrieves a list of your filesystems.</td>
 </tr>
 <tr>
@@ -151,6 +156,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>The unique identifier (ID) of the filesystem to delete</td>
 </tr>
+<tr id="parameter-workspace_id">
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace to filter by</td>
+</tr>
 </tbody>
 </table>
 
@@ -170,6 +180,7 @@ Retrieves a list of your filesystems.
 SELECT
 id,
 name,
+workspace_id,
 bytes_used,
 created,
 created_by,
@@ -177,6 +188,7 @@ is_in_use,
 mount_point,
 region
 FROM lambda.filesystems.filesystems
+WHERE workspace_id = '{{ workspace_id }}'
 ;
 ```
 </TabItem>
@@ -199,14 +211,17 @@ Creates a new filesystem.
 ```sql
 INSERT INTO lambda.filesystems.filesystems (
 name,
-region
+region,
+workspace_id
 )
 SELECT 
 '{{ name }}' /* required */,
-'{{ region }}' /* required */
+'{{ region }}' /* required */,
+'{{ workspace_id }}'
 RETURNING
 id,
 name,
+workspace_id,
 bytes_used,
 created,
 created_by,
@@ -229,6 +244,11 @@ region
       value: "{{ region }}"
       description: |
         The region in which you want to create the filesystem.
+    - name: workspace_id
+      value: "{{ workspace_id }}"
+      description: |
+        The workspace in which to create the filesystem. If not specified, the filesystem
+        will be created within the default workspace.
 `}</CodeBlock>
 
 </TabItem>

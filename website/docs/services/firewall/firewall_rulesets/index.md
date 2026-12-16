@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the firewall_rulesets resource in the lambda firewall service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -61,6 +61,11 @@ The following fields are returned by `SELECT` queries:
     <td>The name of the firewall ruleset. (example: My Firewall Ruleset)</td>
 </tr>
 <tr>
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The workspace in which the firewall ruleset was created. (example: ddaedf1b7a0e41ac981711504493b242)</td>
+</tr>
+<tr>
     <td><CopyableCode code="created" /></td>
     <td><code>string (date-time)</code></td>
     <td>The date and time at which the firewall ruleset was created. Formatted as an ISO 8601 timestamp.</td>
@@ -103,6 +108,11 @@ The following fields are returned by `SELECT` queries:
     <td><CopyableCode code="name" /></td>
     <td><code>string</code></td>
     <td>The name of the firewall ruleset. (example: My Firewall Ruleset)</td>
+</tr>
+<tr>
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The workspace in which the firewall ruleset was created. (example: ddaedf1b7a0e41ac981711504493b242)</td>
 </tr>
 <tr>
     <td><CopyableCode code="created" /></td>
@@ -155,7 +165,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td></td>
+    <td><a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Retrieves a list of your firewall rulesets.</td>
 </tr>
 <tr>
@@ -200,6 +210,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     <td><code>string</code></td>
     <td>The unique identifier (ID) of the firewall ruleset</td>
 </tr>
+<tr id="parameter-workspace_id">
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace to filter by</td>
+</tr>
 </tbody>
 </table>
 
@@ -220,6 +235,7 @@ Retrieves the details of a specific firewall ruleset.
 SELECT
 id,
 name,
+workspace_id,
 created,
 instance_ids,
 region,
@@ -237,11 +253,13 @@ Retrieves a list of your firewall rulesets.
 SELECT
 id,
 name,
+workspace_id,
 created,
 instance_ids,
 region,
 rules
 FROM lambda.firewall.firewall_rulesets
+WHERE workspace_id = '{{ workspace_id }}'
 ;
 ```
 </TabItem>
@@ -263,17 +281,20 @@ Creates a new firewall ruleset with the specified name and rules.
 
 ```sql
 INSERT INTO lambda.firewall.firewall_rulesets (
+workspace_id,
 name,
 region,
 rules
 )
 SELECT 
+'{{ workspace_id }}',
 '{{ name }}' /* required */,
 '{{ region }}' /* required */,
 '{{ rules }}' /* required */
 RETURNING
 id,
 name,
+workspace_id,
 created,
 instance_ids,
 region,
@@ -286,6 +307,11 @@ rules
 <CodeBlock language="yaml">{`# Description fields are for documentation purposes
 - name: firewall_rulesets
   props:
+    - name: workspace_id
+      value: "{{ workspace_id }}"
+      description: |
+        The workspace in which to create the firewall ruleset. If not specified, the ruleset
+        will be created within the default workspace.
     - name: name
       value: "{{ name }}"
       description: |
@@ -330,6 +356,7 @@ id = '{{ id }}' --required
 RETURNING
 id,
 name,
+workspace_id,
 created,
 instance_ids,
 region,
