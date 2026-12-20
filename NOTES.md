@@ -252,7 +252,7 @@ The upstream spec moved again (sha256 `ebfed42bb61d...` -> `077ca5cc0ea9...`, 27
 - Booleans no longer compare as 0 / 1: `WHERE is_in_use = 0` matches nothing and `WHERE is_in_use = false` matches, the reverse of finding 14. The getting-started page's unmounted-filesystems example (`= 0`) returns no rows. One integration check fails on this.
 - `DESCRIBE EXTENDED` returns an empty `description` for every column of every resource, including the point-in-time note on `regions_with_capacity_available`. The provider documents still carry it (`post_process.mjs` `CAPACITY_NOTE`). One offline check fails on this.
 
-The last three are engine regressions: omnisdk's own readiness notes keep the 0 / 1 boolean representation in its parity target, and its EXEC node returns response rows. They are left failing in the tests rather than worked around. Results on stackql v1.2.1028: offline 39/40, integration 72/76, meta-route walk 9 services / 15 resources / 36 methods with no failures; docs regenerate (fix-examples rewrites its 3 examples).
+The last three were engine regressions, reported upstream: the EXEC rows (stackql #992) and the descriptions (stackql #993) are fixed in stackql PR #1005, open on 2026-12-20; the 0 / 1 booleans are fixed in omnisdk (#82). The tests were left as written. Results on stackql v1.2.1028 (2026-12-16): offline 39/40, integration 72/76, meta-route walk 9 services / 15 resources / 36 methods with no failures; docs regenerate (fix-examples rewrites its 3 examples). On a build of stackql main at 796cd6f (omnisdk v0.1.16-beta20) plus stackql PR #1005 (2026-12-20) every layer passes. CI needs a stackql release after v1.2.1028 that includes PR #1005.
 
 ## Testing requirements
 
