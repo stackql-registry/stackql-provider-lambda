@@ -50,7 +50,8 @@ export function buildTestRegistry(port) {
   return tmpDir;
 }
 
-const ERRISH = /http response status code: [45]|error|panic|FindRoute|no matching operation|cannot find matching operation|disallowed|cannot find any viable servers|not supported|required param not supplied/i;
+// `omnisdk: ... <method> needs <input>` is the stackql v1.0+ (omnisdk) missing-input refusal
+const ERRISH = /http response status code: [45]|error|panic|FindRoute|no matching operation|cannot find matching operation|disallowed|cannot find any viable servers|not supported|required param not supplied|omnisdk: .* needs \w+/i;
 
 // stackql --output json renders every scalar as a string ("true", "60");
 // normalise so assertions can compare typed values

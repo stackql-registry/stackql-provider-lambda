@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the images resource in the lambda images service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -118,7 +118,7 @@ The following methods are available for this resource:
     <td><a href="#list"><CopyableCode code="list" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td></td>
+    <td><a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Retrieves a list of available images by region.</td>
 </tr>
 </tbody>
@@ -137,6 +137,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     </tr>
 </thead>
 <tbody>
+<tr id="parameter-workspace_id">
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace to filter by</td>
+</tr>
 </tbody>
 </table>
 
@@ -164,6 +169,7 @@ region,
 updated_time,
 version
 FROM lambda.images.images
+WHERE workspace_id = '{{ workspace_id }}'
 ;
 ```
 </TabItem>

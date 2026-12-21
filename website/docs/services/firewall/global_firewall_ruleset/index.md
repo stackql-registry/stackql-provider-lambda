@@ -9,7 +9,7 @@ keywords:
   - infrastructure-as-code
   - configuration-as-data
   - cloud inventory
-description: Query, deploy and manage lambda resources using SQL
+description: "Query, deploy and manage the global_firewall_ruleset resource in the lambda firewall service using SQL"
 custom_edit_url: null
 image: /img/stackql-lambda-provider-featured-image.png
 ---
@@ -60,6 +60,11 @@ The following fields are returned by `SELECT` queries:
     <td>The name of the firewall ruleset. (example: Default Workspace Global Rules)</td>
 </tr>
 <tr>
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The workspace in which these firewall rules exist. (example: ddaedf1b7a0e41ac981711504493b242)</td>
+</tr>
+<tr>
     <td><CopyableCode code="rules" /></td>
     <td><code>array</code></td>
     <td>The list of firewall rules in this ruleset.</td>
@@ -88,7 +93,7 @@ The following methods are available for this resource:
     <td><a href="#get"><CopyableCode code="get" /></a></td>
     <td><CopyableCode code="select" /></td>
     <td></td>
-    <td></td>
+    <td><a href="#parameter-workspace_id"><code>workspace_id</code></a></td>
     <td>Retrieves the details of the global firewall ruleset.</td>
 </tr>
 <tr>
@@ -114,6 +119,11 @@ Parameters can be passed in the `WHERE` clause of a query. Check the [Methods](#
     </tr>
 </thead>
 <tbody>
+<tr id="parameter-workspace_id">
+    <td><CopyableCode code="workspace_id" /></td>
+    <td><code>string</code></td>
+    <td>The unique identifier (ID) of the workspace to filter by</td>
+</tr>
 </tbody>
 </table>
 
@@ -133,8 +143,10 @@ Retrieves the details of the global firewall ruleset.
 SELECT
 id,
 name,
+workspace_id,
 rules
 FROM lambda.firewall.global_firewall_ruleset
+WHERE workspace_id = '{{ workspace_id }}'
 ;
 ```
 </TabItem>
@@ -156,10 +168,12 @@ Updates the global firewall ruleset. This allows updating the rules only.
 ```sql
 UPDATE lambda.firewall.global_firewall_ruleset
 SET 
+workspace_id = '{{ workspace_id }}',
 rules = '{{ rules }}'
 RETURNING
 id,
 name,
+workspace_id,
 rules;
 ```
 </TabItem>

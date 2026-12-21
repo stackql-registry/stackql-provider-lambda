@@ -1,17 +1,17 @@
 {
   "source": {
     "filename": "lambda-cloud-api.json",
-    "sha256": "ebfed42bb61d0d50e12a7005b920c6c1315d31135cea70f3fdbcb0c9ef6b3c42"
+    "sha256": "077ca5cc0ea90c79f084c45bd4ebc2b4fe38b79442e45320eab72a4ad51fd042"
   },
   "cleaned": {
     "filename": "cleaned/lambda-cloud-api.json",
-    "sha256": "7a9cdca89e348be2d601eeea354a180cab6510666a26f6cf0c28f2d1820de367",
+    "sha256": "bde8105687f3bbb5225e9cfcebaed2c89c6d81e04c83cd756346329d467b321d",
     "server": "https://cloud.lambda.ai/api/v1",
-    "paths": 24
+    "paths": 48
   },
   "fixes": {
-    "path_prefix_rebased": 24,
-    "servers_canonicalized": 2,
+    "path_prefix_rebased": 48,
+    "servers_canonicalized": 3,
     "description_admonitions_lowered": 3,
     "description_heading_anchors_stripped": 10
   }

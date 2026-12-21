@@ -13,6 +13,48 @@ firewall.yaml,/firewall-rulesets/{id},updateFirewallRuleset,update_firewall_rule
 firewall.yaml,/firewall-rulesets/{id},deleteFirewallRuleset,delete_firewall_ruleset,delete,,Firewalls,firewalls,firewall_rulesets,delete,delete,,Delete firewall ruleset
 firewall.yaml,/firewall-rulesets/global,getGlobalFirewallRuleset,get_global_firewall_ruleset,get,,Firewalls,firewalls,global_firewall_ruleset,get,select,$.data,Retrieve global firewall ruleset details
 firewall.yaml,/firewall-rulesets/global,updateGlobalFirewallRuleset,update_global_firewall_ruleset,patch,,Firewalls,firewalls,global_firewall_ruleset,update,update,,Update global firewall ruleset
+iam.yaml,/account,getCurrentAccount,get_current_account,get,,Account,account,skip_this_resource,get_current_account,select,$.data,Retrieve current account's details
+iam.yaml,/api-keys,listApiKeys,list_api_keys,get,,API keys,api keys,skip_this_resource,list_api_keys,select,,List API keys in the account
+iam.yaml,/api-keys/{key_id},getApiKey,get_api_key,get,,API keys,api keys,skip_this_resource,get_api_key,select,$.data,Retrieve details about an API key
+iam.yaml,/api-keys/{key_id},deleteApiKey,delete_api_key,delete,,API keys,api keys,skip_this_resource,delete_api_key,delete,,Delete an API key
+iam.yaml,/groups,listGroups,list_groups,get,,Groups,groups,skip_this_resource,list_groups,select,,List groups
+iam.yaml,/groups,createGroup,create_group,post,,Groups,groups,skip_this_resource,create_group,insert,,Create a new group
+iam.yaml,/groups/{group_id},getGroup,get_group,get,,Groups,groups,skip_this_resource,get_group,select,$.data,Retrieve a group's details
+iam.yaml,/groups/{group_id},updateGroup,update_group,patch,,Groups,groups,skip_this_resource,update_group,update,,Update a group's details
+iam.yaml,/groups/{group_id},deleteGroup,delete_group,delete,,Groups,groups,skip_this_resource,delete_group,delete,,Delete a group
+iam.yaml,/groups/{group_id}/memberships,listGroupMemberships,list_group_memberships,get,,Groups,groups,skip_this_resource,list_group_memberships,select,,List the members of a group
+iam.yaml,/groups/{group_id}/memberships,createGroupMembership,create_group_membership,post,,Groups,groups,skip_this_resource,create_group_membership,insert,,Add a member to a group
+iam.yaml,/groups/{group_id}/memberships/{membership_id},getGroupMembership,get_group_membership,get,,Groups,groups,skip_this_resource,get_group_membership,select,$.data,Retrieve a member's details
+iam.yaml,/groups/{group_id}/memberships/{membership_id},deleteGroupMembership,delete_group_membership,delete,,Groups,groups,skip_this_resource,delete_group_membership,delete,,Remove a member from a group
+iam.yaml,/groups/{group_id}/role-assignments,listGroupRoleAssignments,list_group_role_assignments,get,,Groups,groups,skip_this_resource,list_group_role_assignments,select,,List a group's role assignments
+iam.yaml,/groups/{group_id}/role-assignments,createGroupRoleAssignment,create_group_role_assignment,post,,Groups,groups,skip_this_resource,create_group_role_assignment,insert,,Assign a role to a group
+iam.yaml,/groups/{group_id}/role-assignments/{assignment_id},deleteGroupRoleAssignment,delete_group_role_assignment,delete,,Groups,groups,skip_this_resource,delete_group_role_assignment,delete,,Unassign a role from a group
+iam.yaml,/groups/{group_id}/workspaces,listGroupWorkspaces,list_group_workspaces,get,,Groups,groups,skip_this_resource,list_group_workspaces,select,,List a group's workspaces
+iam.yaml,/identities,listIdentities,list_identities,get,,Identities,identities,skip_this_resource,list_identities,select,,List identities
+iam.yaml,/identities,createIdentity,create_identity,post,,Identities,identities,skip_this_resource,create_identity,insert,,Create an identity
+iam.yaml,/identities/{identity_id},getIdentity,get_identity,get,,Identities,identities,skip_this_resource,get_identity,select,,Retrieve identity details
+iam.yaml,/identities/{identity_id},updateIdentity,update_identity,patch,,Identities,identities,skip_this_resource,update_identity,update,,Update an identity's name
+iam.yaml,/identities/{identity_id},deleteIdentity,delete_identity,delete,,Identities,identities,skip_this_resource,delete_identity,delete,,Delete an identity
+iam.yaml,/identities/{identity_id}/api-keys,listIdentityApiKeys,list_identity_api_keys,get,,Identities,identities,skip_this_resource,list_identity_api_keys,select,,List an identity's API keys
+iam.yaml,/identities/{identity_id}/api-keys,createIdentityApiKey,create_identity_api_key,post,,Identities,identities,skip_this_resource,create_identity_api_key,insert,,Create an API key for an identity
+iam.yaml,/identities/{identity_id}/groups,listIdentityGroups,list_identity_groups,get,,Identities,identities,skip_this_resource,list_identity_groups,select,,List an identity's group memberships
+iam.yaml,/identities/{identity_id}/role-assignments,listIdentityRoleAssignments,list_identity_role_assignments,get,,Identities,identities,skip_this_resource,list_identity_role_assignments,select,,List an identity's role assignments
+iam.yaml,/identities/{identity_id}/role-assignments,createIdentityRoleAssignment,create_identity_role_assignment,post,,Identities,identities,skip_this_resource,create_identity_role_assignment,insert,,Assign a role to an identity
+iam.yaml,/identities/{identity_id}/role-assignments/{assignment_id},deleteIdentityRoleAssignment,delete_identity_role_assignment,delete,,Identities,identities,skip_this_resource,delete_identity_role_assignment,delete,,Unassign a role from an identity
+iam.yaml,/identities/{identity_id}/workspaces,listIdentityWorkspaces,list_identity_workspaces,get,,Identities,identities,skip_this_resource,list_identity_workspaces,select,,List an identity's workspaces
+iam.yaml,/identity,getCurrentIdentity,get_current_identity,get,,Identities,identities,skip_this_resource,get_current_identity,select,,Get current identity
+iam.yaml,/identity,updateCurrentIdentity,update_current_identity,patch,,Identities,identities,skip_this_resource,update_current_identity,update,,Update current identity
+iam.yaml,/roles,listRoles,list_roles,get,,Roles,roles,skip_this_resource,list_roles,select,,List all roles
+iam.yaml,/roles/{role_id},getRole,get_role,get,,Roles,roles,skip_this_resource,get_role,select,$.data,Get role details
+iam.yaml,/workspaces,listWorkspaces,list_workspaces,get,,Workspaces,workspaces,skip_this_resource,list_workspaces,select,$.data,List workspaces
+iam.yaml,/workspaces,createWorkspace,create_workspace,post,,Workspaces,workspaces,skip_this_resource,create_workspace,insert,,Create workspace
+iam.yaml,/workspaces/{id},getWorkspace,get_workspace,get,,Workspaces,workspaces,skip_this_resource,get_workspace,select,$.data,Retrieve workspace details
+iam.yaml,/workspaces/{id},updateWorkspace,update_workspace,patch,,Workspaces,workspaces,skip_this_resource,update_workspace,update,,Update workspace
+iam.yaml,/workspaces/{id},deleteWorkspace,delete_workspace,delete,,Workspaces,workspaces,skip_this_resource,delete_workspace,delete,,Delete workspace
+iam.yaml,/workspaces/{workspace_id}/memberships,listWorkspaceMemberships,list_workspace_memberships,get,,Workspaces,workspaces,skip_this_resource,list_workspace_memberships,select,$.data,List workspace memberships
+iam.yaml,/workspaces/{workspace_id}/memberships,createWorkspaceMembership,create_workspace_membership,post,,Workspaces,workspaces,skip_this_resource,create_workspace_membership,insert,,Create workspace membership
+iam.yaml,/workspaces/{workspace_id}/memberships/{membership_id},getWorkspaceMembership,get_workspace_membership,get,,Workspaces,workspaces,skip_this_resource,get_workspace_membership,select,$.data,Get workspace membership details
+iam.yaml,/workspaces/{workspace_id}/memberships/{membership_id},deleteWorkspaceMembership,delete_workspace_membership,delete,,Workspaces,workspaces,skip_this_resource,delete_workspace_membership,delete,,Delete workspace membership
 images.yaml,/images,listImages,list_images,get,,Images,images,images,list,select,$.data,List available images
 instance_types.yaml,/instance-types,listInstanceTypes,list_instance_types,get,,Instances,instances,instance_types,list,select,$.data,List available instance types
 instances.yaml,/instance-operations/launch,launchInstance,launch_instance,post,,Instances,instances,instances,launch,insert,,Launch instances

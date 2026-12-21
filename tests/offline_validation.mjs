@@ -116,6 +116,10 @@ for (const service of services) {
 }
 check(`${methodTotal} methods, each on its mapped resource with its mapped SQL verb`, seenMethods === methodTotal && verbMismatches.length === 0, `methods=${seenMethods} ${verbMismatches.slice(0, 5).join('; ')}`);
 
+// Since stackql v1.0 (omnisdk) SHOW METHODS lists required request-body fields
+// with the `data__` prefix (data__name); INSERT columns, REPLACE SET columns and
+// EXEC @params still take the plain names (the integration suite asserts the
+// wire bodies). Path and query parameters are listed unprefixed.
 const required = (m) => String(m?.RequiredParams || '').split(',').map((s) => s.trim()).filter(Boolean).sort().join(',');
 const methodsOf = async (fqrn) => Object.fromEntries((await runSql(`SHOW METHODS IN ${fqrn}`)).rows.map((m) => [m.MethodName, m]));
 
@@ -123,17 +127,17 @@ const methodsOf = async (fqrn) => Object.fromEntries((await runSql(`SHOW METHODS
 const inst = await methodsOf('lambda.instances.instances');
 check('instances: list/get SELECT, launch INSERT, update UPDATE, restart/terminate EXEC', inst.list?.SQLVerb === 'SELECT' && inst.get?.SQLVerb === 'SELECT' && inst.launch?.SQLVerb === 'INSERT' && inst.update?.SQLVerb === 'UPDATE' && inst.restart?.SQLVerb === 'EXEC' && inst.terminate?.SQLVerb === 'EXEC', JSON.stringify(Object.values(inst).map((m) => [m.MethodName, m.SQLVerb])));
 check('instances.list has no required params; instances.get requires id', required(inst.list) === '' && required(inst.get) === 'id', JSON.stringify([inst.list, inst.get]));
-check('instances.launch requires instance_type_name, region_name, ssh_key_names', required(inst.launch) === 'instance_type_name,region_name,ssh_key_names', required(inst.launch));
-check('bulk operations state their wire shape: restart / terminate require instance_ids', required(inst.restart) === 'instance_ids' && required(inst.terminate) === 'instance_ids', JSON.stringify([required(inst.restart), required(inst.terminate)]));
+check('instances.launch requires instance_type_name, region_name, ssh_key_names', required(inst.launch) === 'data__instance_type_name,data__region_name,data__ssh_key_names', required(inst.launch));
+check('bulk operations state their wire shape: restart / terminate require instance_ids', required(inst.restart) === 'data__instance_ids' && required(inst.terminate) === 'data__instance_ids', JSON.stringify([required(inst.restart), required(inst.terminate)]));
 
 const keys = await methodsOf('lambda.ssh_keys.ssh_keys');
-check('ssh_keys: list SELECT, create INSERT (name), delete DELETE (id)', keys.list?.SQLVerb === 'SELECT' && keys.create?.SQLVerb === 'INSERT' && required(keys.create) === 'name' && keys.delete?.SQLVerb === 'DELETE' && required(keys.delete) === 'id', JSON.stringify(Object.values(keys)));
+check('ssh_keys: list SELECT, create INSERT (name), delete DELETE (id)', keys.list?.SQLVerb === 'SELECT' && keys.create?.SQLVerb === 'INSERT' && required(keys.create) === 'data__name' && keys.delete?.SQLVerb === 'DELETE' && required(keys.delete) === 'id', JSON.stringify(Object.values(keys)));
 const fsys = await methodsOf('lambda.filesystems.filesystems');
-check('filesystems: list, create (name, region), delete (id) on one resource despite the two path spellings', required(fsys.list) === '' && required(fsys.create) === 'name,region' && required(fsys.delete) === 'id', JSON.stringify(Object.values(fsys)));
+check('filesystems: list, create (name, region), delete (id) on one resource despite the two path spellings', required(fsys.list) === '' && required(fsys.create) === 'data__name,data__region' && required(fsys.delete) === 'id', JSON.stringify(Object.values(fsys)));
 const rules = await methodsOf('lambda.firewall.firewall_rules');
-check('firewall_rules: the PUT is REPLACE, requiring the full rule list (data)', rules.replace?.SQLVerb === 'REPLACE' && required(rules.replace) === 'data' && rules.list?.SQLVerb === 'SELECT', JSON.stringify(Object.values(rules)));
+check('firewall_rules: the PUT is REPLACE, requiring the full rule list (data)', rules.replace?.SQLVerb === 'REPLACE' && required(rules.replace) === 'data__data' && rules.list?.SQLVerb === 'SELECT', JSON.stringify(Object.values(rules)));
 const rulesets = await methodsOf('lambda.firewall.firewall_rulesets');
-check('firewall_rulesets: list/get/create/update/delete', rulesets.list?.SQLVerb === 'SELECT' && required(rulesets.get) === 'id' && required(rulesets.create) === 'name,region,rules' && rulesets.update?.SQLVerb === 'UPDATE' && required(rulesets.update) === 'id' && rulesets.delete?.SQLVerb === 'DELETE', JSON.stringify(Object.values(rulesets)));
+check('firewall_rulesets: list/get/create/update/delete', rulesets.list?.SQLVerb === 'SELECT' && required(rulesets.get) === 'id' && required(rulesets.create) === 'data__name,data__region,data__rules' && rulesets.update?.SQLVerb === 'UPDATE' && required(rulesets.update) === 'id' && rulesets.delete?.SQLVerb === 'DELETE', JSON.stringify(Object.values(rulesets)));
 const global = await methodsOf('lambda.firewall.global_firewall_ruleset');
 check('global_firewall_ruleset: get and update take no parameters', global.get?.SQLVerb === 'SELECT' && required(global.get) === '' && global.update?.SQLVerb === 'UPDATE' && required(global.update) === '', JSON.stringify(Object.values(global)));
 const att = await methodsOf('lambda.support.ticket_attachments');
