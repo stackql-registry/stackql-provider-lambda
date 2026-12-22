@@ -254,6 +254,10 @@ The upstream spec moved again (sha256 `ebfed42bb61d...` -> `077ca5cc0ea9...`, 27
 
 The last three were engine regressions, reported upstream: the EXEC rows (stackql #992) and the descriptions (stackql #993) are fixed in stackql PR #1005, open on 2026-12-20; the 0 / 1 booleans are fixed in omnisdk (#82). The tests were left as written. Results on stackql v1.2.1028 (2026-12-16): offline 39/40, integration 72/76, meta-route walk 9 services / 15 resources / 36 methods with no failures; docs regenerate (fix-examples rewrites its 3 examples). On a build of stackql main at 796cd6f (omnisdk v0.1.16-beta20) plus stackql PR #1005 (2026-12-20) every layer passes. CI needs a stackql release after v1.2.1028 that includes PR #1005.
 
+## 21. Re-pin of 2026-12-21
+
+The scheduled spec-drift job opened issue #2: the served spec moved again (sha256 `077ca5cc0ea9...` -> `fe4c4cff0118...`, 537095 -> 537160 bytes, still `info.version` 1.10.0 and OpenAPI 3.1.0). Re-pinned with `make refresh-spec` and rebuilt with `make inventory split mappings pre-normalize normalize generate`. `spec_diff.mjs`: 77 -> 77 operations, none added, removed or renamed; schemas 106 -> 106, one changed (`AuditEvent`). The only change is the description of `AuditEvent.source`, which now lists a `scim` value (the SCIM API, called by an identity provider) beside `console`, `api` and `system`; the field stays a nullable string with no enum. The provider delta is that column description in `audit.yaml` and its docs page. `make check-mappings`: nothing added or breaking. Results on stackql v1.2.1139: offline 40/40, integration 76/76, meta-route walk with no failures; docs regenerate (fix-examples rewrites its 3 examples).
+
 ## Testing requirements
 
 - `make test` green after every regeneration (offline, integration, meta-route); CI fails on uncommitted generation drift.

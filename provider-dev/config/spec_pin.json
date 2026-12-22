@@ -3,9 +3,9 @@
     "lambda-cloud-api": {
       "url": "https://cloud.lambda.ai/api/v1/openapi.json",
       "filename": "lambda-cloud-api.json",
-      "sha256": "077ca5cc0ea90c79f084c45bd4ebc2b4fe38b79442e45320eab72a4ad51fd042",
-      "bytes": 537095,
-      "fetched": "2026-12-16",
+      "sha256": "fe4c4cff011842808baa84690ec3dfa12bf819eabe9b6e01eea659ccc4713109",
+      "bytes": 537160,
+      "fetched": "2026-12-21",
       "openapi": "3.1.0",
       "title": "Lambda Cloud API",
       "version": "1.10.0",
